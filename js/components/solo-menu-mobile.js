@@ -153,7 +153,7 @@
       document.activeElement.blur();
 
       // Return focus to hamburger button
-      // Deprecated in 2.0, removed in the next major: old class alias.
+      // Deprecated in 2.0, still supported: old class alias.
       const hamburgerButton = document.querySelector(
         '.solo-menu-main--mobile button, .solo-mobile-nav button',
       );
@@ -575,7 +575,7 @@
     }
   }
 
-  // Deprecated in 2.0, removed in the next major: the old behavior name
+  // Deprecated in 2.0, still supported: the old behavior name
   // mobileMenu reads and writes Drupal.behaviors.soloMenuMobile.
   // It is not enumerable, so Drupal.attachBehaviors() runs it once.
   if (!Object.prototype.hasOwnProperty.call(Drupal.behaviors, 'mobileMenu')) {
@@ -593,7 +593,7 @@
       // Try once via Drupal context
       const hamburgerIcons = once(
         'solo-menu-hamburger-init',
-        // Deprecated in 2.0, removed in the next major: old class alias.
+        // Deprecated in 2.0, still supported: old class alias.
         '.solo-menu-main--mobile button, .solo-mobile-nav button',
         context,
       );
@@ -605,7 +605,7 @@
         window.addEventListener('load', () => {
           const fallbackIcons = once(
             'solo-menu-hamburger-late-init',
-            // Deprecated in 2.0, removed in the next major: old class alias.
+            // Deprecated in 2.0, still supported: old class alias.
             '.solo-menu-main--mobile button, .solo-mobile-nav button',
             document,
           );
@@ -619,14 +619,14 @@
     detach(context, settings, trigger) {
       if (trigger === 'unload') {
         const hamburgerIcons = once
-          // Deprecated in 2.0, removed in the next major: old class alias.
+          // Deprecated in 2.0, still supported: old class alias.
           .filter(
             'solo-menu-hamburger-init',
             '.solo-menu-main--mobile button, .solo-mobile-nav button',
             context,
           )
           .concat(
-            // Deprecated in 2.0, removed in the next major: old class alias.
+            // Deprecated in 2.0, still supported: old class alias.
             once.filter(
               'solo-menu-hamburger-late-init',
               '.solo-menu-main--mobile button, .solo-mobile-nav button',

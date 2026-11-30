@@ -63,7 +63,7 @@
 
     detectInteractionMode(wrapper) {
       if (
-        // Deprecated in 2.0, removed in the next major: [data-hover-toggle].
+        // Deprecated in 2.0, still supported: [data-hover-toggle].
         wrapper.querySelector(
           '[data-solo-hover-toggle], [data-hover-toggle]',
         ) ||

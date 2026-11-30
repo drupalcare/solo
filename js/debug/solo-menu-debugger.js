@@ -90,7 +90,7 @@
       this.performance.stateChangeCount++;
 
       // FIX 2: Proper verbosity control
-      // Deprecated in 2.0, removed in the next major: debug_verbosity.
+      // Deprecated in 2.0, still supported: debug_verbosity.
       const verbosity =
         drupalSettings?.solo?.debugVerbosity ||
         drupalSettings?.solo?.debug_verbosity ||

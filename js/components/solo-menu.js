@@ -744,7 +744,7 @@
     Drupal.solo.eventHandlers = eventHandlers;
   };
 
-  // Deprecated in 2.0, removed in the next major: the old behavior name
+  // Deprecated in 2.0, still supported: the old behavior name
   // menuAction reads and writes Drupal.behaviors.soloMenu.
   // It is not enumerable, so Drupal.attachBehaviors() runs it once.
   if (!Object.prototype.hasOwnProperty.call(Drupal.behaviors, 'menuAction')) {

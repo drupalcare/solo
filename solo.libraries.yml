@@ -95,16 +95,16 @@ bundle-menu:
     - solo/bundle-global
 
 solo-layers:
-  deprecated: "The %library_id% asset library is deprecated in solo 2.0.0 and is removed from solo 3.0.0. Use solo/base-layers instead."
+  deprecated: "The %library_id% asset library is deprecated in solo 2.0.0. Use solo/base-layers instead."
   dependencies:
     - solo/base-layers
 
 solo-global:
-  deprecated: "The %library_id% asset library is deprecated in solo 2.0.0 and is removed from solo 3.0.0. Use solo/bundle-global instead."
+  deprecated: "The %library_id% asset library is deprecated in solo 2.0.0. Use solo/bundle-global instead."
   dependencies:
     - solo/bundle-global
 
 solo-menu:
-  deprecated: "The %library_id% asset library is deprecated in solo 2.0.0 and is removed from solo 3.0.0. Use solo/bundle-menu instead."
+  deprecated: "The %library_id% asset library is deprecated in solo 2.0.0. Use solo/bundle-menu instead."
   dependencies:
     - solo/bundle-menu

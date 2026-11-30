@@ -101,7 +101,7 @@
    */
   const checkRegionsWidth = () => {
     const regions = document.querySelectorAll(
-      // Deprecated in 2.0, removed in the next major: old class alias.
+      // Deprecated in 2.0, still supported: old class alias.
       '.solo-region-box__inner, .solo-copyright__inner, .solo-footer-menu__nav__inner, .solo-footer-nav__inner',
     );
 

@@ -61,7 +61,7 @@
       // Attach open button handlers
       once(
         'solo-fixed-search-block-open',
-        // Deprecated in 2.0, removed in the next major: old class alias.
+        // Deprecated in 2.0, still supported: old class alias.
         '.solo-fixed-search-block__open > button, .solo-fixed-search__open > button',
         context,
       ).forEach((button) => {
@@ -86,13 +86,13 @@
         );
         once.remove(
           'solo-fixed-search-block-open',
-          // Deprecated in 2.0, removed in the next major: old class alias.
+          // Deprecated in 2.0, still supported: old class alias.
           '.solo-fixed-search-block__open > button, .solo-fixed-search__open > button',
           context,
         );
         once.remove(
           'solo-fixed-search-block-close',
-          // Deprecated in 2.0, removed in the next major: old class alias.
+          // Deprecated in 2.0, still supported: old class alias.
           '.solo-fixed-search-block__close > button, .solo-fixed-search__close > button',
           context,
         );
@@ -116,7 +116,7 @@
      */
     initializeSearchBlock(searchBlock, context) {
       const closeButton = searchBlock.querySelector(
-        // Deprecated in 2.0, removed in the next major: old class alias.
+        // Deprecated in 2.0, still supported: old class alias.
         '.solo-fixed-search-block__close > button, .solo-fixed-search__close > button',
       );
 
@@ -168,11 +168,11 @@
     createElementCache(searchBlock) {
       return {
         openButtons: document.querySelectorAll(
-          // Deprecated in 2.0, removed in the next major: old class alias.
+          // Deprecated in 2.0, still supported: old class alias.
           '.solo-fixed-search-block__open > button, .solo-fixed-search__open > button',
         ),
         closeButton: searchBlock.querySelector(
-          // Deprecated in 2.0, removed in the next major: old class alias.
+          // Deprecated in 2.0, still supported: old class alias.
           '.solo-fixed-search-block__close > button, .solo-fixed-search__close > button',
         ),
         inputs: searchBlock.querySelectorAll('input'),
@@ -516,7 +516,7 @@
           // If we know who opened it, return focus there; otherwise focus the first opener.
           const opener =
             Drupal.solo.searchBlock.triggerElement ||
-            // Deprecated in 2.0, removed in the next major: old class alias.
+            // Deprecated in 2.0, still supported: old class alias.
             document.querySelector(
               '.solo-fixed-search-block__open > button, .solo-fixed-search__open > button',
             );
@@ -572,7 +572,7 @@
         event.preventDefault();
         const opener =
           state.triggerElement ||
-          // Deprecated in 2.0, removed in the next major: old class alias.
+          // Deprecated in 2.0, still supported: old class alias.
           document.querySelector(
             '.solo-fixed-search-block__open > button, .solo-fixed-search__open > button',
           );
@@ -673,7 +673,7 @@
           // Treat clicks as "outside" if they are neither inside the block nor on any open button.
           const isOutsideClick =
             !searchBlock.contains(target) &&
-            // Deprecated in 2.0, removed in the next major: old class alias.
+            // Deprecated in 2.0, still supported: old class alias.
             !(
               target.closest &&
               target.closest(

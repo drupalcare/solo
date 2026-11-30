@@ -6,6 +6,8 @@ the w3.css library optional.
 
 - Project page: [drupal.org/project/solo](https://www.drupal.org/project/solo)
 - Issue queue: [drupal.org/project/issues/solo](https://www.drupal.org/project/issues/solo)
+- Documentation: [docs.flashwebcenter.com/solo](https://docs.flashwebcenter.com/solo)
+- Live demo: [solo.flashwebcenter.com](https://solo.flashwebcenter.com)
 
 Should you wish to construct a more complex website, consider using
 the [Paragraphs Bundles](https://www.drupal.org/project/paragraphs_bundles)
@@ -299,7 +301,7 @@ Or do it by hand from the starter Solo ships, the `solo_subtheme` folder:
 
 Full guide:
 [Solo how-to: install Solo
-theme](https://www.drupal.org/docs/extending-drupal/themes/contributed-themes/solo/solo-how-to#install-solo-theme).
+theme](https://docs.flashwebcenter.com/solo/requirements-and-installation).
 
 
 ### Upgrading from Solo 1
@@ -394,12 +396,11 @@ so updating Solo never overwrites it.
 
 #### Library ids renamed in Solo 2
 
-Every Solo library id now reads `<layer>-<name>`: `solo/solo-global` is `solo/bundle-global`, `solo/solo-menu` is `solo/bundle-menu`, `solo/solo-layers` is `solo/base-layers`, component libraries are `solo/component-...`, color schemes `solo/scheme-<name>`, fonts `solo/font-<slug>-external` and `solo/font-<slug>-local`, breakpoints `solo/breakpoint-page-sb-<px>` and `solo/breakpoint-menu-mn-<px>`. Each old id still works until Solo 3.0.0 as a deprecated alias that depends on the new library. A `libraries-override` or `libraries-extend` entry on an old id no longer changes any file, so switch it to the new id. `drush solo:preflight` lists those entries. Saved settings keep their values.
+Every Solo library id now reads `<layer>-<name>`: `solo/solo-global` is `solo/bundle-global`, `solo/solo-menu` is `solo/bundle-menu`, `solo/solo-layers` is `solo/base-layers`, component libraries are `solo/component-...`, color schemes `solo/scheme-<name>`, fonts `solo/font-<slug>-external` and `solo/font-<slug>-local`, breakpoints `solo/breakpoint-page-sb-<px>` and `solo/breakpoint-menu-mn-<px>`. Each old id keeps working as a deprecated alias that depends on the new library. A `libraries-override` or `libraries-extend` entry on an old id no longer changes any file, so switch it to the new id. `drush solo:preflight` lists those entries. Saved settings keep their values.
 
 #### Class and JavaScript names renamed in Solo 2
 
-Solo's own class names now follow the template that prints them. Until the next
-major release each old class still works as a second selector in Solo's CSS and
+Solo's own class names now follow the template that prints them. Each old class still works as a second selector in Solo's CSS and
 JavaScript, so a sub-theme template or content that prints an old class keeps
 its look and behavior. Update to the new name when you can.
 
@@ -450,7 +451,7 @@ its look and behavior. Update to the new name when you can.
 
 Public JavaScript names were renamed the same way. Each old behavior name stays
 as an alias of the new one, the old settings key and event are still sent, and
-the old data attributes are still read, all until the next major release.
+the old data attributes are still read.
 
 | Kind | Old name | New name |
 | --- | --- | --- |
@@ -478,7 +479,7 @@ markers were renamed without an alias (`data-solo-hover-added`,
 
 #### Region color variables renamed in Solo 2
 
-Region colors use the same 15 `--r-<role>` names in every theme: `--r-background`, `--r-text`, `--r-heading`, `--r-link`, `--r-link-hover`, `--r-border`, `--r-form-background`, `--r-menu-text`, `--r-menu-text-hover`, `--r-menu-background`, `--r-menu-background-hover`, `--r-button-text`, `--r-button-text-hover`, `--r-button-background` and `--r-button-background-hover`. Each is a typed color, so a value that is not a color is ignored. A gradient goes in `--r-background-image`; `--r-background` holds only a color. Until the next major release the old names below still work as readers: CSS that reads `var(--r-tx)` keeps its color. A rule that sets an old name changes nothing, so rewrite it to the new name. Saved settings keep their values.
+Region colors use the same 15 `--r-<role>` names in every theme: `--r-background`, `--r-text`, `--r-heading`, `--r-link`, `--r-link-hover`, `--r-border`, `--r-form-background`, `--r-menu-text`, `--r-menu-text-hover`, `--r-menu-background`, `--r-menu-background-hover`, `--r-button-text`, `--r-button-text-hover`, `--r-button-background` and `--r-button-background-hover`. Each is a typed color, so a value that is not a color is ignored. A gradient goes in `--r-background-image`; `--r-background` holds only a color. The old names below still work as readers: CSS that reads `var(--r-tx)` keeps its color. A rule that sets an old name changes nothing, so rewrite it to the new name. Saved settings keep their values.
 
 <!-- region-vars:start -->
 

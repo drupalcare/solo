@@ -1,5 +1,5 @@
 /*
- * Deprecated in 2.0, removed in the next major: the old names below stay as
+ * Deprecated in 2.0, still supported: the old names below stay as
  * second selectors so sub-themes and content that print them keep working.
  *   solo-search-button-open -> solo-fixed-search-block__open
  *   solo-sidebar-button-close -> solo-menu-primary-sidebar__close

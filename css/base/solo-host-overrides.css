@@ -26,7 +26,7 @@
  */
 
 /*
- * Deprecated in 2.0, removed in the next major: the old names below stay as
+ * Deprecated in 2.0, still supported: the old names below stay as
  * second selectors so sub-themes and content that print them keep working.
  *   solo-file-button -> solo-input-file__button
  *   solo-fixed-search__close -> solo-fixed-search-block__close

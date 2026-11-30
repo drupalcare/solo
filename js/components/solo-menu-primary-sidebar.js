@@ -154,11 +154,11 @@
     const openDuration = Drupal.solo.animations.slideDown || 400;
     const closeDuration = Drupal.solo.animations.slideUp || 350;
     const closeBtns = document.querySelectorAll(
-      // Deprecated in 2.0, removed in the next major: old class alias.
+      // Deprecated in 2.0, still supported: old class alias.
       '.solo-primary-sidebar-menu__close>button, .solo-sidebar-menu__close>button',
     );
     const openBtns = document.querySelectorAll(
-      // Deprecated in 2.0, removed in the next major: old class alias.
+      // Deprecated in 2.0, still supported: old class alias.
       '.solo-primary-sidebar-menu__open>button, .solo-sidebar-menu__open>button',
     );
     const firstLevelSelector =
@@ -327,7 +327,7 @@
       if (
         verticalNav &&
         !verticalNav.contains(event.target) &&
-        // Deprecated in 2.0, removed in the next major: old class alias.
+        // Deprecated in 2.0, still supported: old class alias.
         !event.target.closest(
           '.solo-primary-sidebar-menu__open, .solo-sidebar-menu__open',
         )
@@ -451,7 +451,7 @@
     // Expose the function to the Drupal namespace
     Drupal.solo.addOutsideClickListener = addOutsideClickListener;
 
-    // Deprecated in 2.0, removed in the next major: the old behavior name
+    // Deprecated in 2.0, still supported: the old behavior name
     // soloPrimarySideMenu reads and writes Drupal.behaviors.soloMenuPrimarySidebar.
     // It is not enumerable, so Drupal.attachBehaviors() runs it once.
     if (
@@ -522,7 +522,7 @@
 
           // Clean up button event listeners
           const buttons = context.querySelectorAll(
-            // Deprecated in 2.0, removed in the next major: old class alias.
+            // Deprecated in 2.0, still supported: old class alias.
             '.solo-primary-sidebar-menu__close>button, .solo-sidebar-menu__close>button, .solo-primary-sidebar-menu__open>button, .solo-sidebar-menu__open>button',
           );
           buttons.forEach((button) => {

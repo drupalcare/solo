@@ -180,11 +180,11 @@
     PAGE_WRAPPER: '.solo-page',
     SOLO_MENUS: '.solo-inner nav ul:not(.field ul)',
     SOLO_MENUS_ALL: '.solo-inner nav ul',
-    // Deprecated in 2.0, removed in the next major: old class alias.
+    // Deprecated in 2.0, still supported: old class alias.
     FILE_UPLOAD_WRAPPER: '.solo-input-file__wrapper, .solo-file-upload-wrapper',
-    // Deprecated in 2.0, removed in the next major: old class alias.
+    // Deprecated in 2.0, still supported: old class alias.
     FILE_INPUT: '.solo-input-file__native, .solo-file-native',
-    // Deprecated in 2.0, removed in the next major: old class alias.
+    // Deprecated in 2.0, still supported: old class alias.
     FILE_NAME: '.solo-input-file__name, .solo-file-name',
     SEARCH_DETAILS: '.search-form details.search-advanced',
     DETAILS_WRAPPER: '.details-wrapper',
@@ -737,7 +737,7 @@
     },
   };
 
-  // Deprecated in 2.0, removed in the next major: the old behavior name
+  // Deprecated in 2.0, still supported: the old behavior name
   // soloFileUpload reads and writes Drupal.behaviors.soloInputFile.
   // It is not enumerable, so Drupal.attachBehaviors() runs it once.
   if (

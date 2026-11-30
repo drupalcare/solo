@@ -33,5 +33,12 @@ function solo_post_update_install_solo_utilities(): string {
     return 'Solo Utilities was already enabled; its own update migrates the Solo settings.';
   }
   \Drupal::service('module_installer')->install(['solo_utilities']);
-  return 'Solo Utilities enabled and the Solo settings migrated.';
+  // The module's hook_modules_installed leaves its summary on the shared
+  // PostMigrationSteps service for this request; fall back to a plain line.
+  $summary = NULL;
+  $steps_id = 'Drupal\\solo_utilities\\Upgrade\\PostMigrationSteps';
+  if (\Drupal::hasService($steps_id)) {
+    $summary = \Drupal::service($steps_id)->takeInstallSummary();
+  }
+  return $summary ?? 'Solo Utilities enabled and the Solo settings migrated.';
 }

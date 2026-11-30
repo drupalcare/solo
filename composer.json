@@ -20,7 +20,7 @@
     "support": {
         "issues": "https://www.drupal.org/project/issues/solo",
         "source": "https://git.drupalcode.org/project/solo",
-        "docs": "https://www.drupal.org/node/3405889/"
+        "docs": "https://docs.flashwebcenter.com/solo"
     },
     "require": {
         "php": ">=8.3",

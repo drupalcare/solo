@@ -15,7 +15,7 @@ PHP twin: solo_utilities/src/Asset/SoloLibraryDefinitions.php. Same sources, sam
 defaults (CSS_DIRECTORIES below mirrors the PHP constant of the same name). Change one, change the
 other; `--dump` prints the normalized set so the two can be compared.
 
-Renamed libraries: the previous id of every renamed library stays one major version as a deprecated
+Renamed libraries: the previous id of every renamed library stays as a deprecated
 alias (a library with "deprecated" and "dependencies" on the new id), built from the same data as the
 new library, never typed twice: a component record carries "was", a glob rule carries "prefix" and
 "strip", and fonts, schemes and breakpoints derive the previous id from the same slug or width. The
@@ -51,7 +51,7 @@ CSS_CATEGORIES = ('base', 'layout', 'component', 'state', 'theme')
 META_KEYS = ('remote', 'version', 'Version', 'license', 'header')
 # PHP twin: SoloLibraryDefinitions::EXTENSION, ALIAS_MESSAGE.
 EXTENSION = 'solo'
-ALIAS_MESSAGE = 'The %library_id% asset library is deprecated in solo 2.0.0 and is removed from solo 3.0.0. Use {use} instead.'
+ALIAS_MESSAGE = 'The %library_id% asset library is deprecated in solo 2.0.0. Use {use} instead.'
 
 RE_SLUG = r'[a-z0-9]+(?:-[a-z0-9]+)*'
 RE_ID = r'[a-z0-9]+(?:[-_][a-z0-9]+)*'

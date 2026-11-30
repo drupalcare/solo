@@ -28,7 +28,7 @@ What the command changes, by kind:
 | JavaScript names | `.js` (data attributes and once ids also `.css .twig`) | `.theme .php .module .inc` |
 | Files moved or renamed | never | every file type it reads |
 
-`--ext=css,js` narrows the file types. Other `.yml` files, `*.min.*`, `node_modules`, `vendor`, `dist` and `.git` are never read. Old library ids keep working as deprecated aliases for one major release, so a missed id is a log line, not a broken page.
+`--ext=css,js` narrows the file types. Other `.yml` files, `*.min.*`, `node_modules`, `vendor`, `dist` and `.git` are never read. Old library ids keep working as deprecated aliases, so a missed id is a log line, not a broken page.
 
 What `--stored` covers: the Solo inline CSS setting (`custom_code.inline_css`, also renamed automatically by `drush updb`), Block Class classes, Views CSS, row and field classes, and text format allowed tags with the matching CKEditor 5 settings. `--content` renames only ids, in formatted text fields and menu link attributes.
 
@@ -43,7 +43,7 @@ Report-only rules: a name that is one plain word, or is both a class and an id, 
 | State classes set by Solo JavaScript (chained to a Solo selector only) | 19 |
 | Generic words (chained to a Solo selector only) | 19 |
 | Context-dependent classes (pick by hand) | 2 |
-| Removed classes (no new element) | 5 |
+| Removed classes (no new element) | 38 |
 | Classes renamed again while 2.0 was in development | 44 |
 | Library ids | 348 |
 | Files moved, renamed, split or merged | 74 |
@@ -439,15 +439,48 @@ A trailing `*` is a dynamic tail: the old prefix followed by any value becomes t
 | `nolink` | `solo-menu-tree__item--no-link or solo-menu-tree__nolink - printed beside no-link and nav__menu-nolink in 9 menu templates; S1 decides per element (needs checking)` |
 | `section-*` | `solo-section--* - dynamic section- prefix printed once; origin needs checking in S1` |
 
-## Removed classes (no new element) (5)
+## Removed classes (no new element) (38)
 
 | Solo 1 | Why |
 |---|---|
+| `blueprint` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `bottom-four` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `bottom-one` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `bottom-regions` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `bottom-three` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `bottom-two` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
 | `discription` | `typo selector, printed nowhere (needs checking)` |
+| `fa-ext` | `1.0.39 only styled it (css/components/solo-footer-menu.css:76, .sm-icons a > .fa-ext) and Solo printed it nowhere; 2.0 has no rule and prints nothing of this name; a custom social icon that carries it loses that font size` |
+| `feature-card` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `features-grid` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `footer-one` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `footer-regions` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `footer-three` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `footer-two` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `hero-banner` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `hidden-region` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `indigo` | `1.0.39 colour label in theme settings form help text (css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints and styles no class of this name (the W3.CSS colour list in solo_utilities LibrariesFontsSection.php is a PHP list, not a printed class)` |
+| `info` | `1.0.39 colour label in theme settings form help text (includes/_theme_settings_helper_functions.inc:487 and others), an admin page; 2.0 Solo prints and styles no class of this name, so a rule of your own that uses it is yours (report only)` |
+| `main-regions` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
 | `node-from` | `typo selector, printed nowhere (needs checking)` |
+| `page-title-solo` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `pink` | `1.0.39 colour label in theme settings form help text (css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints and styles no class of this name (the W3.CSS colour list in solo_utilities LibrariesFontsSection.php is a PHP list, not a printed class)` |
+| `pro-tip` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `purple` | `1.0.39 colour label in theme settings form help text (css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints and styles no class of this name (the W3.CSS colour list in solo_utilities LibrariesFontsSection.php is a PHP list, not a printed class)` |
+| `ready-to-build` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `sidebar-first` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `sidebar-second` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `solo-accordion-toggle-container` | `1.0.39 JS built the Expand All button on the theme settings form (js/base/solo-form-theme-settings.js:29), an admin page; 2.0 does not print it` |
+| `solo-accordion-toggle-help` | `1.0.39 JS built the Expand All help text on the theme settings form (js/base/solo-form-theme-settings.js:41), an admin page; 2.0 does not print it` |
+| `status` | `1.0.39 colour label in theme settings form help text (includes/_theme_settings_helper_functions.inc:487 and others), an admin page; 2.0 Solo prints and styles no class of this name, so a rule of your own that uses it is yours (report only)` |
 | `svg-bottom` | `now the class solo-svg-bottom (the icon prints more than once per page, so an id repeated); change #svg-bottom to .solo-svg-bottom by hand` |
 | `svg-middle` | `now the class solo-svg-middle (the icon prints more than once per page, so an id repeated); change #svg-middle to .solo-svg-middle by hand` |
 | `svg-top` | `now the class solo-svg-top (the icon prints more than once per page, so an id repeated); change #svg-top to .solo-svg-top by hand` |
+| `teal` | `1.0.39 colour label in theme settings form help text (css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints and styles no class of this name (the W3.CSS colour list in solo_utilities LibrariesFontsSection.php is a PHP list, not a printed class)` |
+| `top-one` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `top-regions` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `top-three` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
+| `top-two` | `theme settings form Blueprint help panel only (1.0.39 includes/_theme_settings_blueprint.inc, styled in css/theme/solo-form-theme-settings.css), an admin page; 2.0 prints the section navigation (solo-nav__*) instead and prints and styles nothing of this name` |
 
 ## Classes renamed again while 2.0 was in development (44)
 
@@ -502,7 +535,7 @@ A Solo 1 name above already points at the final name.
 
 ## Library ids (348)
 
-`alias`: the old id keeps working until the next major release and Drupal logs a deprecation. `report-only`: the old library was split, so pick the new ids that you need.
+`alias`: the old id keeps working and Drupal logs a deprecation. `report-only`: the old library was split, so pick the new ids that you need.
 
 | Old id | New id | Action |
 |---|---|---|
@@ -938,7 +971,7 @@ Report only: `libraries-override` and `libraries-extend` entries that name an ol
 
 ## JavaScript behaviors (10)
 
-`alias`: the old name keeps working for one major release. `report-only`: pick the new name by hand.
+`alias`: the old name keeps working. `report-only`: pick the new name by hand.
 
 | Old | New | Action |
 |---|---|---|

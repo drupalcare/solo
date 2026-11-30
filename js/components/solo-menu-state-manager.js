@@ -407,7 +407,7 @@
      */
     notifyAriaChange(element, attribute, value, changedBy) {
       // Dispatch custom event for other components to listen to.
-      // Deprecated in 2.0, removed in the next major: the old event name
+      // Deprecated in 2.0, still supported: the old event name
       // solo-aria-change is dispatched too.
       ['solo:ariaChange', 'solo-aria-change'].forEach((type) => {
         element.dispatchEvent(

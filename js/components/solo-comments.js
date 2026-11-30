@@ -51,7 +51,7 @@
         'solo-comment__replies-toggle solo-button',
       );
       toggleButton.setAttribute('aria-expanded', 'true');
-      // Deprecated in 2.0, removed in the next major: data-comment-id.
+      // Deprecated in 2.0, still supported: data-comment-id.
       const commentId =
         parentComment.getAttribute('data-solo-comment-id') ??
         parentComment.getAttribute('data-comment-id');
@@ -122,7 +122,7 @@
     });
   }
 
-  // Deprecated in 2.0, removed in the next major: the old behavior name
+  // Deprecated in 2.0, still supported: the old behavior name
   // commentRepliesToggle reads and writes Drupal.behaviors.soloComments.
   // It is not enumerable, so Drupal.attachBehaviors() runs it once.
   if (

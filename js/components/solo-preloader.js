@@ -149,7 +149,7 @@
 
     attachNavigationListener(el);
 
-    // Reads the new attribute first. Deprecated in 2.0, removed in the next major:
+    // Reads the new attribute first. Deprecated in 2.0, still supported:
     // data-hide-on, data-max-display and data-force-show (old partials).
     const attr = (name) =>
       el.getAttribute(`data-solo-preloader-${name}`) ??

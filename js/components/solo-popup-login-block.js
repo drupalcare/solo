@@ -247,22 +247,22 @@
   Drupal.solo.PopupLogin.prototype.init = function () {
     // Find buttons.
     this.openButton =
-      // Deprecated in 2.0, removed in the next major: old class alias.
+      // Deprecated in 2.0, still supported: old class alias.
       document.querySelector(
         '.solo-popup-login-block__open > button, .solo-popup-login__open > button',
       ) ||
-      // Deprecated in 2.0, removed in the next major: old class alias.
+      // Deprecated in 2.0, still supported: old class alias.
       document.querySelector(
         '.solo-popup-login-block__open button, .solo-popup-login__open button',
       ) ||
       document.querySelector('[data-solo-login-popup-trigger]');
 
     this.closeButton =
-      // Deprecated in 2.0, removed in the next major: old class alias.
+      // Deprecated in 2.0, still supported: old class alias.
       this.loginBlock.querySelector(
         '.solo-popup-login-block__close button, .solo-popup-login__close button',
       ) ||
-      // Deprecated in 2.0, removed in the next major: old class alias.
+      // Deprecated in 2.0, still supported: old class alias.
       this.loginBlock.querySelector(
         '.solo-popup-login-block__close-inner, .solo-popup-login__close-inner',
       );
@@ -359,7 +359,7 @@
 
     // Mirror aria-controls on all known triggers.
     const allTriggers = document.querySelectorAll(
-      // Deprecated in 2.0, removed in the next major: old class alias.
+      // Deprecated in 2.0, still supported: old class alias.
       '[data-solo-login-popup-trigger], .solo-popup-login-block__trigger, .solo-popup-login-block__open button, .solo-popup-login__open button, .solo-popup-login-block__open > button, .solo-popup-login__open > button',
     );
     allTriggers.forEach((el) => {
@@ -424,7 +424,7 @@
 
         // Inner popup container.
         const popupInner = this.loginBlock.querySelector(
-          // Deprecated in 2.0, removed in the next major: old class alias.
+          // Deprecated in 2.0, still supported: old class alias.
           '.solo-popup-login-block__inner, .solo-popup-login__inner',
         );
 
@@ -432,7 +432,7 @@
         if (!popupInner) {
           if (
             !this.loginBlock.contains(e.target) &&
-            // Deprecated in 2.0, removed in the next major: old class alias.
+            // Deprecated in 2.0, still supported: old class alias.
             !e.target.closest(
               '.solo-popup-login-block__open, .solo-popup-login__open',
             ) &&
@@ -447,7 +447,7 @@
         // Close only if click is outside the inner popup and not on any trigger.
         if (
           !popupInner.contains(e.target) &&
-          // Deprecated in 2.0, removed in the next major: old class alias.
+          // Deprecated in 2.0, still supported: old class alias.
           !e.target.closest(
             '.solo-popup-login-block__open, .solo-popup-login__open',
           ) &&
@@ -679,7 +679,7 @@
 
     // Update aria-expanded on triggers (but NOT aria-hidden on dialog yet)
     const triggers = document.querySelectorAll(
-      // Deprecated in 2.0, removed in the next major: old class alias.
+      // Deprecated in 2.0, still supported: old class alias.
       '[data-solo-login-popup-trigger], .solo-popup-login-block__trigger, .solo-popup-login-block__open button, .solo-popup-login__open button, .solo-popup-login-block__open > button, .solo-popup-login__open > button',
     );
     triggers.forEach((el) => el.setAttribute('aria-expanded', 'false'));
@@ -768,7 +768,7 @@
   Drupal.solo.PopupLogin.prototype.updateAriaAttributes = function (isOpen) {
     // Keep all triggers in sync.
     const triggers = document.querySelectorAll(
-      // Deprecated in 2.0, removed in the next major: old class alias.
+      // Deprecated in 2.0, still supported: old class alias.
       '[data-solo-login-popup-trigger], .solo-popup-login-block__trigger, .solo-popup-login-block__open button, .solo-popup-login__open button, .solo-popup-login-block__open > button, .solo-popup-login__open > button',
     );
     triggers.forEach((el) => el.setAttribute('aria-expanded', String(isOpen)));

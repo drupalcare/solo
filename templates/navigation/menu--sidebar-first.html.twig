@@ -73,6 +73,10 @@
 
   {# Determine if this is an external link for additional handling #}
   {% set is_external = item.url.isExternal() %}
+  {# The saved Target wins; an external link with no saved Target opens in a new tab. #}
+  {% set url_attributes = item.url.getOption('attributes') ?: {} %}
+  {% set link_target = url_attributes.target|default(is_external ? '_blank' : '') %}
+  {% set link_rel = url_attributes.rel|default(link_target == '_blank' ? 'noopener' : '') %}
   {% set url_string = item.url.toString() %}
   {% set is_linkable = link_type != 'nolink' and url_string != '' %}
 
@@ -122,12 +126,12 @@
         {% endif %}
         <a href="{{ item.url }}" class="{{ c_link_classes|join(' ') }}"
             {%- if item.url and item.url.getOption('attributes') and item.url.getOption('attributes').title %} title="{{ item.url.getOption('attributes').title }}" {% endif -%}
-            {%- if item.url and item.url.getOption('attributes') and item.url.getOption('attributes').target %} target="{{ item.url.getOption('attributes').target }}" {% endif -%}
-            {%- if item.url and item.url.getOption('attributes') and item.url.getOption('attributes').rel %} rel="{{ item.url.getOption('attributes').rel }}" {% endif -%}
-            {%- if is_external %} target="_blank" rel="noopener"{% endif -%}
+            {%- if link_target %} target="{{ link_target }}"{% endif -%}
+            {%- if link_rel %} rel="{{ link_rel }}"{% endif %}
             data-drupal-link-system-path="{{ system_path }}"
             {%- if item.in_active_trail and item.url and item.url.toString() == path('<current>') %} aria-current="page"{% endif -%}>
             <span class="menu__url-title-enabled">{{ item.title }}</span>
+            {% if link_target == '_blank' %}<span class="visually-hidden">{{ '(opens in new tab)'|t }}</span>{% endif %}
         </a>
         <button class="en-link dropdown-toggler {{ dropdown_toggler_class }}" {{ dorpdown_toggler_attributes }}>
             <span class="visually-hidden">{{ '@title sub-navigation'|t({'@title': item.title}) }}</span>
@@ -155,6 +159,7 @@
     {% else %} {# if item is not expanded #}
     {% set link_title %}
       <span class="menu__url-title">{{ item.title }}</span>
+      {% if link_target == '_blank' %}<span class="visually-hidden">{{ '(opens in new tab)'|t }}</span>{% endif %}
     {% endset %}
     <li{{ item.attributes.addClass(item_classes) }} data-link-type="{{ link_type }}">
       {% if link_type == 'nolink' %}
@@ -179,18 +184,18 @@
               {% set link_classes = link_classes|merge([class_list]) %}
           {% endif %}
 
-          {# For external links, add security and accessibility attributes #}
+          {# External links: use the saved Target and Rel; announce a new tab only when one opens. #}
           {% if is_external %}
               <a href="{{ item.url }}" class="{{ link_classes|join(' ') }}"
-                 target="_blank"
-                 rel="noopener"
+                 {%- if link_target %} target="{{ link_target }}"{% endif -%}
+                 {%- if link_rel %} rel="{{ link_rel }}"{% endif %}
                  data-drupal-link-system-path="{{ system_path }}"
                  {%- if item.url and item.url.getOption('attributes') and item.url.getOption('attributes').title %} title="{{ item.url.getOption('attributes').title }}" {% endif -%}>
                   {{ link_title }}
-                  <span class="visually-hidden">{{ '(opens in new tab)'|t }}</span>
               </a>
           {% else %}
               {# Use Drupal's link function for internal links #}
+              {% if link_rel %}{% do item.attributes.setAttribute('rel', link_rel) %}{% endif %}
               {{ link(
               link_title,
               item.url,

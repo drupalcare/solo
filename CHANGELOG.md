@@ -2,6 +2,7 @@
 
 ## Next release
 
+- Menu links keep the Target saved on them (#3645433): an external link set to "Same window" no longer opens a new tab. An external link with no saved Target still opens a new tab with rel="noopener" and the hidden "(opens in new tab)" text, which now appears on every menu link that opens a new tab, internal ones included, and on no other. A link no longer prints two `target` or two `rel` attributes. All nine Solo menu templates.
 - Menu link hover: the line under menu links is revealed with a clip instead of a transform, and menu links no longer get `overflow: hidden`, so stacked menus (as in a sidebar) no longer flicker and focus outlines are not clipped. The line now also shows on keyboard focus. It stays on every menu as before, and `dis-anim-link` still turns it off.
 - Top search: no scroll bar flashes while the search panel opens or closes; it scrolls only once fully open (still scrollable on a short or zoomed screen, WCAG 1.4.10).
 - System messages: a long word (a class name or file path in an error) wraps inside the message, so a message never makes the page wider than the screen.

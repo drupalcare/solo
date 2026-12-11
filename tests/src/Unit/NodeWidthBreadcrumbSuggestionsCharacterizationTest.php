@@ -53,7 +53,7 @@ class NodeWidthBreadcrumbSuggestionsCharacterizationTest extends SoloCharacteriz
    * Builds a route match with a name, one parameter and an optional route.
    */
   private function routeMatch(string $route_name, string $param = '', mixed $value = NULL, ?Route $route = NULL): RouteMatchInterface {
-    $route_match = $this->createMock(RouteMatchInterface::class);
+    $route_match = $this->createStub(RouteMatchInterface::class);
     $route_match->method('getRouteName')->willReturn($route_name);
     $route_match->method('getParameter')->willReturnCallback(fn(string $key) => $key === $param ? $value : NULL);
     $route_match->method('getRawParameter')->willReturn(NULL);
@@ -100,7 +100,7 @@ class NodeWidthBreadcrumbSuggestionsCharacterizationTest extends SoloCharacteriz
    *   The loadByProperties implementation.
    */
   private function resolver(callable $load): LayoutResolver {
-    $storage = $this->createMock(EntityStorageInterface::class);
+    $storage = $this->createStub(EntityStorageInterface::class);
     $storage->method('loadByProperties')->willReturnCallback($load);
     $types = $this->createMock(EntityTypeManagerInterface::class);
     $types->method('getStorage')->with('node_width')->willReturn($storage);
@@ -119,7 +119,7 @@ class NodeWidthBreadcrumbSuggestionsCharacterizationTest extends SoloCharacteriz
    *   The entity interface to mock.
    */
   private function entity(string $interface): object {
-    $entity = $this->createMock($interface);
+    $entity = $this->createStub($interface);
     $entity->method('getCacheContexts')->willReturn([]);
     $entity->method('getCacheTags')->willReturn([]);
     $entity->method('getCacheMaxAge')->willReturn(-1);
@@ -130,7 +130,7 @@ class NodeWidthBreadcrumbSuggestionsCharacterizationTest extends SoloCharacteriz
    * A node stub with an id.
    */
   private function node(int $nid): NodeInterface {
-    $node = $this->createMock(NodeInterface::class);
+    $node = $this->createStub(NodeInterface::class);
     $node->method('id')->willReturn($nid);
     $node->method('bundle')->willReturn('article');
     return $node;
@@ -370,12 +370,12 @@ class NodeWidthBreadcrumbSuggestionsCharacterizationTest extends SoloCharacteriz
    * Node and term suggestions go in position 1, after the base 'page'.
    */
   public function testNodeAndTermSuggestionsPosition(): void {
-    $node = $this->createMock(NodeInterface::class);
+    $node = $this->createStub(NodeInterface::class);
     $node->method('bundle')->willReturn('article');
     $match = $this->routeMatch('entity.node.canonical', 'node', $node);
     $this->assertSame(['page', 'page__article', 'page__front'], $this->suggest($match, ['page', 'page__front']));
 
-    $term = $this->createMock(TermInterface::class);
+    $term = $this->createStub(TermInterface::class);
     $term->method('bundle')->willReturn('tags');
     $this->assertSame(['page', 'page__taxonomy__tags'], $this->suggest($this->routeMatch('entity.taxonomy_term.canonical', 'taxonomy_term', $term), ['page']));
 
@@ -387,7 +387,7 @@ class NodeWidthBreadcrumbSuggestionsCharacterizationTest extends SoloCharacteriz
    * Other routes leave the suggestions alone.
    */
   public function testSuggestionsIgnoreOtherRoutes(): void {
-    $node = $this->createMock(NodeInterface::class);
+    $node = $this->createStub(NodeInterface::class);
     $node->method('bundle')->willReturn('article');
     $this->assertSame(['page'], $this->suggest($this->routeMatch('entity.node.edit_form', 'node', $node), ['page']));
     $this->assertSame(['page'], $this->suggest($this->routeMatch('entity.node.canonical', 'taxonomy_term', $node), ['page']));

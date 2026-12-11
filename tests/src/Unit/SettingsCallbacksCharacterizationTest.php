@@ -56,7 +56,7 @@ class SettingsCallbacksCharacterizationTest extends SoloCharacterizationBase {
    */
   protected function setUp(): void {
     parent::setUp();
-    $translation = $this->createMock(TranslationInterface::class);
+    $translation = $this->createStub(TranslationInterface::class);
     $translation->method('translateString')->willReturnCallback(fn($s) => strtr((string) $s->getUntranslatedString(), $s->getOptions()));
     $this->container->set('string_translation', $translation);
   }
@@ -140,7 +140,7 @@ class SettingsCallbacksCharacterizationTest extends SoloCharacterizationBase {
   /**
    * Social icon colors: a bare custom property name and rubbish are refused.
    */
-  public function testValidateSocialIconColours(): void {
+  public function testValidateSocialIconColors(): void {
     $field = 'social_icons][color';
     $this->assertSame([], $this->validate(['social_icons' => ['color' => '#1877f2']]));
     $this->assertSame([], $this->validate(['social_icons' => ['color' => 'var(--solo-fb)']]));
@@ -149,7 +149,7 @@ class SettingsCallbacksCharacterizationTest extends SoloCharacterizationBase {
     $this->assertStringContainsString('custom property name', $bare[$field]);
     $junk = $this->validate(['social_icons' => ['color' => 'red;background:url(x)']]);
     // CHANGED ON PURPOSE: American spelling; solo_utilities CHANGELOG:
-    // "comments use American English" (the message said "colour" in 1.x).
+    // "comments use American English" (the 1.x message used the British spelling).
     $this->assertStringContainsString('not a color this setting accepts', $junk[$field]);
     // Blank (whitespace) is allowed.
     $this->assertSame([], $this->validate(['social_icons' => ['color' => '   ']]));
@@ -208,7 +208,7 @@ class SettingsCallbacksCharacterizationTest extends SoloCharacterizationBase {
       $this->createStub(TwigEnvironment::class),
     );
 
-    $config = $this->createMock(Config::class);
+    $config = $this->createStub(Config::class);
     $calls = [];
     $config->method('set')->willReturnCallback(function ($k, $v) use (&$calls, $config) {
       $calls[] = ['set', $k, $v];

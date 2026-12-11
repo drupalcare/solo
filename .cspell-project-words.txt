@@ -136,3 +136,12 @@ codespan
 stylelintignore
 unlayer
 googel
+# Identifiers and literals quoted exactly (not typos): the 1.x method names in lowercase, a hex test value, a vendor name, a post-update function, a script variable
+normalise
+bento
+libfile
+aabbcc
+aabbcg
+dotless
+formcommentformalter
+preprocessfieldnodecreated

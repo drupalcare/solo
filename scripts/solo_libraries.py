@@ -15,6 +15,13 @@ PHP twin: solo_utilities/src/Asset/SoloLibraryDefinitions.php. Same sources, sam
 defaults (CSS_DIRECTORIES below mirrors the PHP constant of the same name). Change one, change the
 other; `--dump` prints the normalized set so the two can be compared.
 
+No stylesheet carries a weight: Drupal 11.5 deprecates CSS weights in library definitions
+(https://www.drupal.org/node/3467489) and ignores negative ones. Order comes from the CSS category,
+the library dependencies (core loads a dependency first) and the file order inside a library. Every
+base-category library with a layered stylesheet depends on solo/base-layers, so the @layer ladder is
+declared before any layer is used. A data entry with a "weight" key is malformed, and `--check` (W0)
+fails on a weight anywhere in the library data or the built set.
+
 Renamed libraries: the previous id of every renamed library stays as a deprecated
 alias (a library with "deprecated" and "dependencies" on the new id), built from the same data as the
 new library, never typed twice: a component record carries "was", a glob rule carries "prefix" and
@@ -25,6 +32,8 @@ over a built one of the same id, key by key (the PHP merge is `$static + $built`
 
 Usage (python3 -I):
   solo_libraries.py --dump [--theme DIR] [--static-only | --built-only]
+  solo_libraries.py --check [--theme DIR]     W0: no CSS weight in any library (exit 1 on a hit)
+  solo_libraries.py --self-test               W0 goes red on a weight and green without one
 Exit 0 and the JSON on stdout; exit 1 and the problems on stderr when a source is malformed.
 """
 import argparse
@@ -37,15 +46,15 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# PHP twin: SoloLibraryDefinitions::FONT_CATEGORIES, SCHEME_WEIGHT, CSS_DIRECTORIES, CSS_CATEGORIES, META_KEYS.
-FONT_CATEGORIES = {'global': ('global', -200), 'heading': ('head', -150), 'special': ('special', -100), 'site-name': ('site-name', -50)}
-SCHEME_WEIGHT = -9
+# PHP twin: SoloLibraryDefinitions::FONT_CATEGORIES, LADDER, CSS_DIRECTORIES, CSS_CATEGORIES, META_KEYS.
+FONT_CATEGORIES = {'global': 'global', 'heading': 'head', 'special': 'special', 'site-name': 'site-name'}
+LADDER = 'solo/base-layers'
 CSS_DIRECTORIES = {
-    'css/base': ('base', -200),
-    'css/layout': ('layout', 200),
-    'css/components': ('component', 0),
-    'css/theme': ('theme', 200),
-    'css/debug': ('theme', None),
+    'css/base': 'base',
+    'css/layout': 'layout',
+    'css/components': 'component',
+    'css/theme': 'theme',
+    'css/debug': 'theme',
 }
 CSS_CATEGORIES = ('base', 'layout', 'component', 'state', 'theme')
 META_KEYS = ('remote', 'version', 'Version', 'license', 'header')
@@ -248,18 +257,18 @@ def _fonts(rows, problems, aliases):
                 or not m(RE_QUERY, query) or not isinstance(local, bool)):
             problems.append('fonts/solo-fonts.json entry %s is malformed and was skipped.' % index)
             continue
-        directory, weight = FONT_CATEGORIES[category]
+        directory = FONT_CATEGORIES[category]
         sheet = 'fonts/css/%s/solo-%s.css' % (directory, slug)
         url = 'https://fonts.googleapis.com/css2?family=%s&display=swap' % query
-        libs[font_library(slug, False)] = {'css': {'base': {
-            url: {'type': 'external', 'minified': True, 'weight': weight},
-            sheet: {'weight': weight},
+        libs[font_library(slug, False)] = {'dependencies': [LADDER], 'css': {'base': {
+            url: {'type': 'external', 'minified': True},
+            sheet: {},
         }}}
         add_alias(aliases, 'solo-gfex-' + slug, font_library(slug, False))
         if local:
-            libs[font_library(slug, True)] = {'css': {'base': {
-                'fonts/font-face/google-font-%s.css' % slug: {'weight': weight},
-                sheet: {'weight': weight},
+            libs[font_library(slug, True)] = {'dependencies': [LADDER], 'css': {'base': {
+                'fonts/font-face/google-font-%s.css' % slug: {},
+                sheet: {},
             }}}
             add_alias(aliases, 'solo-gfin-' + slug, font_library(slug, True))
     return libs
@@ -298,7 +307,7 @@ def _schemes(theme, problems, aliases):
         lib = {}
         if deps:
             lib['dependencies'] = deps
-        lib['css'] = {'theme': {css: {'weight': SCHEME_WEIGHT}}}
+        lib['css'] = {'theme': {css: {}}}
         libs[scheme_library(id_)] = lib
         add_alias(aliases, id_, scheme_library(id_))
     return libs
@@ -315,12 +324,12 @@ def _breakpoints(theme, problems, aliases):
             problems.append('scripts/breakpoints/breakpoints.json entry %s is malformed and was skipped.' % index)
             continue
         libs[breakpoint_library('page', 'sb-%d' % w)] = {'css': {
-            'layout': {'css/layout/solo-page-sb-%d.css' % w: {'weight': -100}},
-            'theme': {'css/breakpoints/solo-page-sb-%d.css' % w: {'weight': 200}},
+            'layout': {'css/layout/solo-page-sb-%d.css' % w: {}},
+            'theme': {'css/breakpoints/solo-page-sb-%d.css' % w: {}},
         }}
         add_alias(aliases, 'solo-global-breakpoints-sb-%d' % w, breakpoint_library('page', 'sb-%d' % w))
         libs[breakpoint_library('menu', 'mn-%d' % w)] = {'css': {
-            'theme': {'css/breakpoints/solo-menu-mn-%d.css' % w: {'weight': 200}},
+            'theme': {'css/breakpoints/solo-menu-mn-%d.css' % w: {}},
         }}
         add_alias(aliases, 'solo-menu-breakpoints-mn-%d' % w, breakpoint_library('menu', 'mn-%d' % w))
     return libs
@@ -351,25 +360,21 @@ def _file_entry(entry, css):
     path = entry.get('path') if isinstance(entry, dict) else None
     if not isinstance(path, str) or not _is_asset(path):
         return None
-    allowed = {'path', 'weight', 'type', 'minified', 'preprocess', 'attributes'}
+    allowed = {'path', 'type', 'minified', 'preprocess', 'attributes'}
     if css:
         allowed.add('category')
     if set(entry) - allowed:
         return None
-    category, weight = CSS_DIRECTORIES.get(posixpath.dirname(path), ('base', None)) if css else ('', None)
+    category = CSS_DIRECTORIES.get(posixpath.dirname(path), 'base') if css else ''
     if entry.get('category') is not None:
         if entry['category'] not in CSS_CATEGORIES:
             return None
         category = entry['category']
     options = {}
-    if 'weight' not in entry and weight is not None:
-        options['weight'] = weight
     for key, v in entry.items():
         if key in ('path', 'category'):
             continue
-        if key == 'weight':
-            ok = v is None or is_int(v)
-        elif key == 'type':
+        if key == 'type':
             ok = v in ('external', 'file')
         elif key in ('minified', 'preprocess'):
             ok = isinstance(v, bool)
@@ -379,8 +384,6 @@ def _file_entry(entry, css):
                                    for k, x in v.items())
         if not ok:
             return None
-        if key == 'weight' and v is None:
-            continue
         options[key] = v
     return path, category, options
 
@@ -461,14 +464,14 @@ def _globs(theme, rules, problems, aliases):
     libs = {}
     for index, rule in enumerate(rules):
         g = rule.get if isinstance(rule, dict) else (lambda k, d=None: None)
-        id_, pattern, category, weight = g('id'), g('pattern'), g('category'), g('weight')
+        id_, pattern, category = g('id'), g('pattern'), g('category')
         prefix, strip = g('prefix') or '', g('strip') or ''
-        first = g('first', {}) if isinstance(rule, dict) else None
+        first = g('first', []) if isinstance(rule, dict) else None
         meta = _meta(rule['meta']) if isinstance(rule, dict) and rule.get('meta') is not None else {}
         if (not m(RE_GLOB, pattern) or '..' in pattern
-                or category not in CSS_CATEGORIES or not is_int(weight)
+                or category not in CSS_CATEGORIES or 'weight' in rule
                 or (id_ is not None and not m(RE_ID, id_))
-                or not isinstance(first, dict) or any(not is_int(w) for w in first.values())
+                or not is_list(first) or any(not isinstance(p, str) for p in first)
                 or not isinstance(prefix, str) or not (prefix == '' or m(r'[a-z0-9-]+', prefix))
                 or not isinstance(strip, str) or not (strip == '' or m(r'[a-z0-9-]+', strip))
                 or meta is None):
@@ -489,7 +492,7 @@ def _globs(theme, rules, problems, aliases):
                 if not m(RE_ID, new):
                     problems.append('%s is not a valid library name and was skipped.' % path)
                     continue
-                libs[new] = {'css': {category: {path: {'weight': weight}}}}
+                libs[new] = {'css': {category: {path: {}}}}
                 add_alias(aliases, name, new)
             continue
         ordered = []
@@ -499,7 +502,7 @@ def _globs(theme, rules, problems, aliases):
             else:
                 problems.append('%s is listed first in globs entry %s but does not exist.' % (path, index))
         ordered += [p for p in paths if p not in ordered]
-        libs[id_] = dict(meta, css={category: {p: {'weight': first.get(p, weight)} for p in ordered}})
+        libs[id_] = dict(meta, css={category: {p: {} for p in ordered}})
     return libs
 
 
@@ -570,13 +573,94 @@ def css_entries(libs):
                 yield name, category, f, options.get('weight') or 0
 
 
+def _weight_keys(value, where):
+    """Every place a "weight" key sits in parsed library data, as 'where > key > ...' strings."""
+    found = []
+    if isinstance(value, dict):
+        for key, v in value.items():
+            here = '%s > %s' % (where, key)
+            if key == 'weight':
+                found.append(here)
+            found += _weight_keys(v, here)
+    elif isinstance(value, list):
+        for index, v in enumerate(value):
+            found += _weight_keys(v, '%s[%d]' % (where, index))
+    return found
+
+
+def check_no_weights(theme):
+    """W0: no CSS weight in the raw library data nor in the built set (Drupal 11.5 deprecates them).
+
+    Reads solo.libraries.yml, fonts/solo-fonts.json and libraries/solo-components.json as written (the
+    readers reject a data weight, which would hide it from the built set), then the full built set.
+    """
+    hits = []
+    yml = os.path.join(theme, 'solo.libraries.yml')
+    if os.path.isfile(yml):
+        with open(yml, encoding='utf-8') as fh:
+            hits += _weight_keys(parse_yml(fh.read()), 'solo.libraries.yml')
+    for rel in ('fonts/solo-fonts.json', 'libraries/solo-components.json'):
+        path = os.path.join(theme, rel)
+        if os.path.isfile(path):
+            hits += _weight_keys(_read_json(path, rel, []), rel)
+    problems = []
+    hits += _weight_keys(libraries(theme, problems), 'built set')
+    return ['W0 %s: a CSS weight; order with the category, a dependency or the file order instead' % h
+            for h in hits] + ['W0 %s' % p for p in problems]
+
+
+def self_test():
+    """W0 must fail on a weight in each source and pass on the same tree without it."""
+    import tempfile
+    good_yml = 'base-layers:\n  css:\n    base:\n      css/base/solo-layers.css: { }\n'
+    cases = [
+        ('good', good_yml, None, False),
+        ('yml weight', good_yml.replace('{ }', '{ weight: -1000 }'), None, True),
+        ('components weight', good_yml, {'libraries': [{'id': 'x', 'css': [{'path': 'css/base/solo-layers.css', 'weight': 1}]}], 'globs': []}, True),
+        ('glob weight', good_yml, {'libraries': [], 'globs': [{'pattern': 'css/base/solo-*.css', 'category': 'base', 'weight': -10}]}, True),
+    ]
+    failed = 0
+    for name, yml, comps, want_red in cases:
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'css/base'))
+            open(os.path.join(d, 'css/base/solo-layers.css'), 'w').close()
+            with open(os.path.join(d, 'solo.libraries.yml'), 'w', encoding='utf-8') as fh:
+                fh.write(yml)
+            if comps is not None:
+                os.makedirs(os.path.join(d, 'libraries'))
+                os.makedirs(os.path.join(d, 'fonts'))
+                os.makedirs(os.path.join(d, 'scripts/breakpoints'))
+                with open(os.path.join(d, 'libraries/solo-components.json'), 'w') as fh:
+                    json.dump(comps, fh)
+                with open(os.path.join(d, 'fonts/solo-fonts.json'), 'w') as fh:
+                    json.dump({'fonts': [], 'icons': []}, fh)
+                with open(os.path.join(d, 'scripts/breakpoints/breakpoints.json'), 'w') as fh:
+                    json.dump([], fh)
+            red = bool([h for h in check_no_weights(d) if 'weight' in h])
+            ok = red == want_red
+            failed += not ok
+            print('%s %s: W0 %s (want %s)' % ('ok  ' if ok else 'FAIL', name, 'red' if red else 'green', 'red' if want_red else 'green'))
+    print('self-test: %d of %d cases right' % (len(cases) - failed, len(cases)))
+    return 1 if failed else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--theme', default=os.path.dirname(HERE))
     ap.add_argument('--dump', action='store_true', help='print the normalized, order-preserving JSON')
     ap.add_argument('--static-only', action='store_true')
     ap.add_argument('--built-only', action='store_true')
+    ap.add_argument('--check', action='store_true', help='W0: fail on any CSS weight in the library data or built set')
+    ap.add_argument('--self-test', action='store_true', help='prove W0 goes red on a weight and green without one')
     a = ap.parse_args()
+    if a.self_test:
+        return self_test()
+    if a.check:
+        found = check_no_weights(a.theme)
+        for line in found:
+            print(line, file=sys.stderr)
+        print('W0: %d libraries checked, %d problem(s)' % (len(libraries(a.theme, [])), len(found)))
+        return 1 if found else 0
     problems = []
     libs = libraries(a.theme, problems, static=not a.built_only, built=not a.static_only)
     for p in problems:

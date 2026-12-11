@@ -27,7 +27,7 @@
 <div class="solo-clear solo-menu solo-menu--sidebar solo-menu--sidebar-template solo-menu--sidebar-click{{ keyboard_enabled ? ' solo-keyboard-enabled' }}">
     {{ menus.menu_links(items, attributes, 0, menu_name, aria_id) }}
 </div>
-{% macro menu_links(items, attributes, menu_level, menu_name, aria_id) %}
+{% macro menu_links(items, attributes, menu_level, menu_name, aria_id = null) %}
     {% set menu_level = menu_level + 1 %}
     {% set menu_classes = [
             'solo-menu-tree__menubar',

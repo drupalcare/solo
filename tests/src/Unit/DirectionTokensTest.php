@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
  *   into every descendant, so a dir="rtl" block inside an LTR page inherited
  *   "left" and rendered left-aligned. The logical keyword "start" inherits as
  *   a keyword and is resolved per element against that element's own
- *   direction, which is the behaviour wanted.
+ *   direction, which is the behavior wanted.
  *
  * Measured on sts.local before the fix: a dir="rtl" block inside an LTR page
  * got direction:rtl but text-align:left, and so did a .w3-table cell inside it.
@@ -133,7 +133,7 @@ class DirectionTokensTest extends TestCase {
    * The element-level rules must stay at zero specificity.
    *
    * A bare :dir(rtl) is (0,1,0) and would outrank a plain class selector in a
-   * sub-theme or a colour scheme. :where() keeps it at (0,0,0).
+   * sub-theme or a color scheme. :where() keeps it at (0,0,0).
    */
   public function testElementLevelRulesAreZeroSpecificity(): void {
     $css = $this->css('css/base/solo-variables.css');

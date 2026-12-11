@@ -46,7 +46,7 @@
     </div>
     {{ menus.menu_links(items, attributes, 0, menu_name, aria_id, menubar_id) }}
 </div>
-{% macro menu_links(items, attributes, menu_level, menu_name, aria_id, menubar_id = null) %}
+{% macro menu_links(items, attributes, menu_level, menu_name, aria_id = null, menubar_id = null) %}
     {% set menu_level = menu_level + 1 %}
     {% set menu_classes = [
             'solo-menu-tree__menubar',

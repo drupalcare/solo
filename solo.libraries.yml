@@ -1,11 +1,13 @@
 # Only base-layers, bundle-global and bundle-menu are written here, each followed at the end of this file by
 # the deprecated alias of its previous id. Every other Solo library (fonts, schemes, breakpoints, components,
 # w3-css) and its alias is built by solo_utilities from shipped data; see libraries/README.md.
+# No stylesheet carries a weight (deprecated in Drupal 11.5): order comes from the CSS category,
+# the library dependencies and the file order inside a library.
 
 base-layers:
   css:
     base:
-      css/base/solo-layers.css: { weight: -1000 }
+      css/base/solo-layers.css: { }
 
 bundle-global:
   dependencies:
@@ -25,50 +27,52 @@ bundle-global:
     - core/drupal.announce
   css:
     base:
-      css/base/solo-normalize.css: { weight: -200 }
-      css/base/solo-variables.css: { weight: -200 }
-      css/base/solo-variables-regions.css: { weight: -200 }
-      css/base/solo-animation.css: { weight: -200 }
-      css/components/solo-menu-hamburger.css: { weight: -200 }
-      css/base/solo-quotation.css: { weight: -200 }
-      css/base/solo-global.css: { weight: -200 }
-      css/base/solo-host-overrides.css: { weight: -199 }
+      css/base/solo-normalize.css: { }
+      css/base/solo-variables.css: { }
+      css/base/solo-variables-regions.css: { }
+      css/base/solo-animation.css: { }
+      css/components/solo-menu-hamburger.css: { }
+      css/base/solo-quotation.css: { }
+      css/base/solo-global.css: { }
     layout:
-      css/layout/solo-layout.css: { weight: -100 }
-      css/layout/solo-site-width.css: { weight: -99 }
+      # Layout, not base: it must load after the base-category utilities (solo/utilities-*) it overrides,
+      # without depending on them (that would load them on every page). Was weight -199 in base.
+      css/base/solo-host-overrides.css: { }
+      css/layout/solo-layout.css: { }
+      css/layout/solo-site-width.css: { }
     component:
-      css/components/solo-breadcrumb.css: { weight: 0 }
-      css/components/solo-ckeditor.css: { weight: 0 }
-      css/components/solo-comment.css: { weight: 0 }
-      css/components/solo-input-file.css: { weight: 0 }
-      css/components/solo-media.css: { weight: 0 }
-      css/components/solo-node.css: { weight: 0 }
-      css/components/solo-views-view.css: { weight: 0 }
-      css/components/solo-forms.css: { weight: 0 }
-      css/components/solo-footer-menu.css: { weight: 0 }
-      css/components/solo-header.css: { weight: 0 }
-      css/components/solo-layout-builder.css: { weight: 0 }
-      css/components/solo-maintenance-page.css: { weight: 0 }
-      css/components/solo-node-edit-form.css: { weight: 0 }
-      css/components/solo-page-title.css: { weight: 0 }
-      css/components/solo-pager.css: { weight: 0 }
-      css/components/solo-text-format.css: { weight: 0 }
-      css/components/solo-skip-link.css: { weight: 0 }
-      css/admin/solo-admin-system.css: { weight: 0 }
-      css/components/solo-status-messages.css: { weight: 0 }
-      css/components/solo-menu-local-tasks.css: { weight: 0 }
-      css/components/solo-table.css: { weight: 0 }
-      css/components/solo-node-teaser.css: { weight: 0 }
-      css/components/solo-form-user-login.css: { weight: 0 }
-      css/components/solo-user.css: { weight: 0 }
-      css/components/solo-menu-account.css: { weight: 0 }
-      css/components/solo-webform.css: { weight: 0 }
+      css/components/solo-breadcrumb.css: { }
+      css/components/solo-ckeditor.css: { }
+      css/components/solo-comment.css: { }
+      css/components/solo-input-file.css: { }
+      css/components/solo-media.css: { }
+      css/components/solo-node.css: { }
+      css/components/solo-views-view.css: { }
+      css/components/solo-forms.css: { }
+      css/components/solo-footer-menu.css: { }
+      css/components/solo-header.css: { }
+      css/components/solo-layout-builder.css: { }
+      css/components/solo-maintenance-page.css: { }
+      css/components/solo-node-edit-form.css: { }
+      css/components/solo-page-title.css: { }
+      css/components/solo-pager.css: { }
+      css/components/solo-text-format.css: { }
+      css/components/solo-skip-link.css: { }
+      css/admin/solo-admin-system.css: { }
+      css/components/solo-status-messages.css: { }
+      css/components/solo-menu-local-tasks.css: { }
+      css/components/solo-table.css: { }
+      css/components/solo-node-teaser.css: { }
+      css/components/solo-form-user-login.css: { }
+      css/components/solo-user.css: { }
+      css/components/solo-menu-account.css: { }
+      css/components/solo-webform.css: { }
     theme:
-      css/theme/solo-regions-animation.css: { weight: 200 }
-      css/theme/solo-sitename-animation.css: { weight: 200 }
-      css/theme/solo-clickable-image.css: { weight: 200 }
-      css/theme/solo-responsive.css: { weight: 200 }
-      css/theme/solo-global-settings.css: { weight: 200 }
+      css/theme/solo-regions-animation.css: { }
+      css/theme/solo-sitename-animation.css: { }
+      css/theme/solo-clickable-image.css: { }
+      css/theme/solo-responsive.css: { }
+      css/theme/solo-global-settings.css: { }
   js:
     js/components/solo-utils.js: { }
     js/components/solo-scripts.js: { }
@@ -78,9 +82,9 @@ bundle-global:
 bundle-menu:
   css:
     component:
-      css/components/solo-menu.css: { weight: 0 }
+      css/components/solo-menu.css: { }
     theme:
-      css/theme/solo-menu-primary-sidebar.css: { weight: 300 }
+      css/theme/solo-menu-primary-sidebar.css: { }
   js:
     js/components/solo-menu-state-manager.js: {}
     js/components/solo-menu.js: { }

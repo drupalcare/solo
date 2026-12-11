@@ -45,7 +45,7 @@ class ArrayAttributeGuardTest extends TestCase {
    * Values for an id / #name and whether each should count as a match.
    *
    * @return array<string, array{mixed, bool}>
-   *   The value, and whether it should be recognised.
+   *   The value, and whether it should be recognized.
    */
   public static function valueProvider(): array {
     return [
@@ -59,7 +59,7 @@ class ArrayAttributeGuardTest extends TestCase {
   }
 
   /**
-   * The container hook adds ajax-container only for a recognised id.
+   * The container hook adds ajax-container only for a recognized id.
    *
    * The docblock tag is for PHPUnit 9 (Drupal 10), which does not read the
    * attribute; PHPUnit 10+ reads the attribute and ignores the tag.
@@ -74,7 +74,7 @@ class ArrayAttributeGuardTest extends TestCase {
   }
 
   /**
-   * The form element hook adds solo-date-related only for a recognised name.
+   * The form element hook adds solo-date-related only for a recognized name.
    *
    * The docblock tag is for PHPUnit 9 (Drupal 10), which does not read the
    * attribute; PHPUnit 10+ reads the attribute and ignores the tag.
@@ -92,7 +92,7 @@ class ArrayAttributeGuardTest extends TestCase {
    * Same shapes as valueProvider(), with a date-like name as the match.
    *
    * @return array<string, array{mixed, bool}>
-   *   The value, and whether it should be recognised.
+   *   The value, and whether it should be recognized.
    */
   public static function nameProvider(): array {
     return [

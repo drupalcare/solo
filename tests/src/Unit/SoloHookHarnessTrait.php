@@ -67,7 +67,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
  *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
-trait SoloHookHarness {
+trait SoloHookHarnessTrait {
 
   /**
    * The current route name.

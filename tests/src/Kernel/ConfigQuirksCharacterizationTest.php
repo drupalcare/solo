@@ -56,7 +56,7 @@ class ConfigQuirksCharacterizationTest extends KernelTestBase {
   protected function setUp(): void {
     parent::setUp();
     $this->installConfig(['system']);
-    $this->container->get('theme_installer')->install(['stark', 'claro', 'solo']);
+    $this->container->get('theme_installer')->install(['stark', 'solo']);
   }
 
   /**
@@ -108,8 +108,8 @@ class ConfigQuirksCharacterizationTest extends KernelTestBase {
       'use_default 0' => ['solo', 'solo', 0, 0],
       'sub-theme active answers 0' => ['solo', 'solo_child', 1, 0],
       'sub-theme is the default theme' => ['solo_child', 'solo_child', 1, 0],
-      'solo active but another default theme' => ['claro', 'solo', 1, 0],
-      'admin theme active' => ['solo', 'claro', 1, 0],
+      'solo active but another default theme' => ['stark', 'solo', 1, 0],
+      'admin theme active' => ['solo', 'stark', 1, 0],
     ];
   }
 

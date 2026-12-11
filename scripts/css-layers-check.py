@@ -39,7 +39,26 @@ Checks (each code is printed with every failure):
       data-drupal attributes, visually-hidden), unless inside :not(...) or
       listed in the manifest's admin_allow (selector text -> written reason)
       for front-end restyles the owner approved.
-  D1  The ladder file is in a library at css base weight -1000 or lower.
+  D1  The ladder file is in a library under css base.
+  D1a No CSS entry of any library sets a weight (Drupal 11.5 deprecates CSS
+      weights and ignores negative ones).
+  D1b Inside the base category, loading first is done by dependencies: every
+      library holding a CSS file with @layer under css base depends, directly or
+      transitively and on the same extension, on the ladder library.
+  D1c Every other library holding a CSS file with @layer is either a theme
+      library whose layered files all sit in a category after base (layout,
+      component, state, theme), with the ladder library in the theme's
+      .info.yml "libraries:" list, or satisfies D1b's dependency. Core sorts CSS
+      by group, then weight = category constant + insertion fraction
+      (AssetResolver::sort(), core 11.4 AssetResolver.php:504-525; weight built at
+      AssetResolver.php:269-271 from LibraryDiscoveryParser.php:129-136), and
+      every file of a theme library shares CSS_AGGREGATE_THEME
+      (LibraryDiscoveryParser.php:162), so with no weights (D1a) such a file
+      always follows the base ladder on a page that carries it.
+      The library set is the libraries file, or, when the manifest names a
+      "libraries_loader" (a Python file with libraries(root) returning
+      {name: {"css": {category: {file: options}}, "dependencies": [...]}}),
+      the full set that loader builds (static yml plus generated libraries).
 
 Sub-themes: a manifest with "ladder_parent": "<parent theme machine name>" owns
 no ladder file. The ladder is read from the parent's css-layers.json when the
@@ -319,27 +338,138 @@ def check_library(root: str, manifest) -> list[str]:
     path = os.path.join(root, libfile)
     if not os.path.isfile(path):
         return [f"D1 libraries file missing: {libfile}"]
-    text = open(path, encoding="utf-8").read()
     # Drupal lists the file relative to the extension that owns the library.
-    lf_rel = os.path.relpath(os.path.join(root, lf), os.path.dirname(path))
-    m = re.search(r"(?m)^\s+" + re.escape(lf_rel) + r"\s*:\s*\{([^}]*)\}", text)
-    if not m:
+    base_dir = os.path.dirname(path)
+    lf_rel = os.path.relpath(os.path.join(root, lf), base_dir)
+    ext = os.path.basename(path).split(".")[0]
+    libs = load_libraries(root, manifest, path, ext)
+    ladder = [(n, g) for n, d in libs.items() for g, f, _ in d["css"] if f == lf_rel]
+    if not ladder:
         return [f"D1 {libfile} does not load {lf}"]
-    w = re.search(r"weight\s*:\s*(-?\d+)", m.group(1))
-    if not w or int(w.group(1)) > -1000:
-        return [f"D1 {libfile}: {lf} needs weight -1000 or lower"]
-    # The nearest less-indented key above the entry must be "base:".
-    lines = text[:m.end()].splitlines()
-    entry_indent = len(lines[-1]) - len(lines[-1].lstrip()) if lines else 0
-    for line in reversed(lines[:-1]):
-        if not line.strip():
+    ladder_lib, group = ladder[0]
+    out = []
+    if group != "base":
+        out.append(f"D1 {libfile}: {lf} must sit under css base, found '{group}:'")
+    for name, d in libs.items():
+        for _, f, opts in d["css"]:
+            if has_weight(opts):
+                out.append(f"D1a {libfile}: {name}: {f} sets a weight (deprecated in Drupal 11.5); order is by dependencies")
+    theme, global_libs = info_of(base_dir, ext)
+    ladder_global = f"{ext}/{ladder_lib}" in global_libs
+    for name, d in libs.items():
+        if name == ladder_lib:
             continue
-        ind = len(line) - len(line.lstrip())
-        if ind < entry_indent:
-            if line.strip() != "base:":
-                return [f"D1 {libfile}: {lf} must sit under css base, found '{line.strip()}'"]
-            break
-    return []
+        layered = []
+        for g, f, _ in d["css"]:
+            fp = os.path.join(base_dir, f)
+            if os.path.isfile(fp) and "@layer" in strip_comments(open(fp, encoding="utf-8", errors="replace").read()):
+                layered.append((g, f))
+        if not layered or ladder_lib in transitive_deps(libs, name):
+            continue
+        in_base = [f for g, f in layered if g == "base"]
+        if in_base:
+            out.append(f"D1b {libfile}: {name} holds layered CSS {in_base[0]} under css base but does not depend (even transitively) on {ladder_lib}")
+        elif not theme:
+            out.append(f"D1c {libfile}: {name} holds layered CSS {layered[0][1]}, is not a theme library and does not depend on {ladder_lib}")
+        elif not ladder_global:
+            out.append(f"D1c {libfile}: {name} holds layered CSS {layered[0][1]}, does not depend on {ladder_lib}, and {ladder_lib} is not in {ext}.info.yml libraries")
+    return out
+
+
+def info_of(base_dir: str, ext: str):
+    """(is a theme, libraries attached on every page) from <ext>.info.yml beside the libraries file."""
+    path = os.path.join(base_dir, f"{ext}.info.yml")
+    if not os.path.isfile(path):
+        return False, []
+    theme, libs, inside = False, [], False
+    for line in open(path, encoding="utf-8"):
+        if re.match(r"type:\s*['\"]?theme\b", line):
+            theme = True
+        if line.startswith("libraries:"):
+            inside = True
+            continue
+        if inside:
+            st = line.strip()
+            if st.startswith("- "):
+                libs.append(st[2:].strip().strip("'\""))
+            elif st and not line.startswith(" "):
+                inside = False
+    return theme, libs
+
+
+def has_weight(opts) -> bool:
+    if isinstance(opts, dict):
+        return "weight" in opts
+    return bool(re.search(r"\bweight\s*:", str(opts)))
+
+
+def load_libraries(root: str, manifest, path: str, ext: str) -> dict:
+    """{name: {"css": [(category, file, options)], "deps": [same-extension names]}} for D1/D1a/D1b/D1c."""
+    loader = manifest.get("libraries_loader")
+    if not loader:
+        return parse_libraries(open(path, encoding="utf-8").read(), ext)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("css_layers_libraries_loader", os.path.join(root, loader))
+    mod = importlib.util.module_from_spec(spec)
+    sys.dont_write_bytecode = True
+    spec.loader.exec_module(mod)
+    out = {}
+    for name, d in mod.libraries(root).items():
+        out[name] = {
+            "css": [(g, f, o) for g, files in (d.get("css") or {}).items() for f, o in files.items()],
+            "deps": [x.split("/", 1)[1] for x in d.get("dependencies") or [] if x.startswith(ext + "/")],
+        }
+    return out
+
+
+def parse_libraries(text: str, ext: str = "") -> dict:
+    """Read the css entries and dependencies of a libraries.yml (no YAML module).
+
+    Handles the shape the libraries files use: top-level library ids, a "css:"
+    block of group -> "path: { options }" lines, and a "dependencies:" list of
+    "- owner/library" items. Only dependencies on the same extension are kept
+    (another extension's library never holds this one's ladder), without the owner.
+    """
+    libs: dict = {}
+    cur = None
+    sect = None
+    group = None
+    for raw in text.splitlines():
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        ind = len(raw) - len(raw.lstrip())
+        line = raw.strip()
+        if ind == 0 and line.endswith(":"):
+            cur = line[:-1].strip("'\"")
+            libs[cur] = {"css": [], "deps": []}
+            sect = None
+        elif cur is None:
+            continue
+        elif ind == 2:
+            sect = line[:-1] if line.endswith(":") else None
+            group = None
+        elif sect == "css" and ind == 4 and line.endswith(":"):
+            group = line[:-1]
+        elif sect == "css" and ind == 6 and group:
+            m = re.match(r"('?)(.+?)\1\s*:\s*(\{.*\})\s*$", line)
+            if m:
+                libs[cur]["css"].append((group, m.group(2), m.group(3)))
+        elif sect == "dependencies" and ind == 4 and line.startswith("- "):
+            dep = line[2:].strip().strip("'\"")
+            if not ext or dep.startswith(ext + "/"):
+                libs[cur]["deps"].append(dep.split("/", 1)[-1])
+    return libs
+
+
+def transitive_deps(libs: dict, name: str) -> set:
+    seen: set = set()
+    todo = list(libs.get(name, {}).get("deps", []))
+    while todo:
+        d = todo.pop()
+        if d not in seen:
+            seen.add(d)
+            todo += libs.get(d, {}).get("deps", [])
+    return seen
 
 
 def spec_for(rel: str, manifest):
@@ -458,14 +588,54 @@ def self_test() -> int:
             fails += 1
             print(f"SELF-TEST FAIL want={want} got={sorted(codes)} css={css}")
     import tempfile
-    lib_ok = "x:\n  css:\n    base:\n      css/layers.css: { weight: -1000 }\n"
+    lib_ok = "x:\n  css:\n    base:\n      css/layers.css: { }\n"
+    lay_css = "@layer p.theme { .a { margin: 0; } }"
+    lay_stmt = "@layer p.locked, p.reset, p.tokens, p.base, p.theme, p.utilities;"
+    two = lib_ok + "\ny:\n  css:\n    base:\n      css/y.css: { }\n"
+    y_files = {"css/layers.css": lay_stmt, "css/y.css": lay_css}
+    y_over = {"files": {"css/y.css": ["p.theme"]}}
+    two_theme = two.replace("    base:\n      css/y.css", "    theme:\n      css/y.css")
+    info_theme = "name: P\ntype: theme\nlibraries:\n  - p/x\n  - p/other\n"
+    loader = ("def libraries(root):\n"
+              "    return {'x': {'css': {'base': {'css/layers.css': {}}}},\n"
+              "            'y': {'css': {'theme': {'css/y.css': {}}}, 'dependencies': DEPS}}\n")
     disk = [
         # (files, manifest overrides, expected code or None)
         ({"css/layers.css": "@layer p.locked, p.reset, p.tokens, p.base, p.theme, p.utilities;", "p.libraries.yml": lib_ok}, {}, None),
         ({"css/layers.css": "@layer p.reset, p.locked;", "p.libraries.yml": lib_ok}, {}, "L1"),
         ({"css/layers.css": "@layer p.locked, p.reset, p.tokens, p.base, p.theme, p.utilities;", "p.libraries.yml": lib_ok, "css/new.css": ".a{}"}, {}, "L2"),
         ({"css/layers.css": "@layer p.locked, p.reset, p.tokens, p.base, p.theme, p.utilities;", "p.libraries.yml": lib_ok, "css/new.css": ".a{}"}, {"files": {"css/new.css": "pending: batch 2"}}, None),
-        ({"css/layers.css": "@layer p.locked, p.reset, p.tokens, p.base, p.theme, p.utilities;", "p.libraries.yml": lib_ok.replace("-1000", "-5")}, {}, "D1"),
+        ({"css/layers.css": "@layer p.locked, p.reset, p.tokens, p.base, p.theme, p.utilities;", "p.libraries.yml": lib_ok.replace("{ }", "{ weight: -1000 }")}, {}, "D1a"),
+        # D1a: a weight on any other CSS entry fails; none passes (D1b: y depends on x).
+        ({**y_files, "p.libraries.yml": two.replace("css/y.css: { }", "css/y.css: { weight: -9 }") + "  dependencies:\n    - p/x\n"}, y_over, "D1a"),
+        ({**y_files, "p.libraries.yml": two + "  dependencies:\n    - p/x\n"}, y_over, None),
+        # D1b: layered CSS under base with no dependency path to the ladder library fails.
+        ({**y_files, "p.libraries.yml": two}, y_over, "D1b"),
+        # D1b red even in a theme with the ladder attached globally: same category, order needs the dependency.
+        ({**y_files, "p.libraries.yml": two, "p.info.yml": info_theme}, y_over, "D1b"),
+        # D1c green: theme library, layered file after base, ladder in info.yml libraries, no dependency.
+        ({**y_files, "p.libraries.yml": two_theme, "p.info.yml": info_theme}, y_over, None),
+        # D1c red: same library in a module (not a theme library).
+        ({**y_files, "p.libraries.yml": two_theme, "p.info.yml": info_theme.replace("type: theme", "type: module")}, y_over, "D1c"),
+        # D1c red: theme library after base, but the ladder library is not attached on every page.
+        ({**y_files, "p.libraries.yml": two_theme, "p.info.yml": info_theme.replace("  - p/x\n", "")}, y_over, "D1c"),
+        # D1c red: no info.yml at all (theme status unknown).
+        ({**y_files, "p.libraries.yml": two_theme}, y_over, "D1c"),
+        # D1c green: module library after base that depends on the ladder library.
+        ({**y_files, "p.libraries.yml": two_theme + "  dependencies:\n    - p/x\n", "p.info.yml": info_theme.replace("type: theme", "type: module")}, y_over, None),
+        # D1b: a dependency on another extension's library of the same name does not count.
+        ({**y_files, "p.libraries.yml": two + "  dependencies:\n    - core/x\n"}, y_over, "D1b"),
+        # D1b transitive: y -> z -> x passes.
+        ({**y_files, "p.libraries.yml": two + "  dependencies:\n    - p/z\n\nz:\n  dependencies:\n    - p/x\n"}, y_over, None),
+        # D1b: unlayered CSS needs no dependency.
+        ({"css/layers.css": lay_stmt, "css/y.css": ".a { margin: 0; }", "p.libraries.yml": two}, {"files": {"css/y.css": "unlayered: module"}, "roots": [".a"]}, None),
+        # libraries_loader (generated set): red without the dependency (y is theme-category, no info.yml: D1c),
+        # green with it, D1a on a generated weight.
+        ({**y_files, "p.libraries.yml": lib_ok, "load.py": loader.replace("DEPS", "[]")}, {**y_over, "libraries_loader": "load.py"}, "D1c"),
+        ({**y_files, "p.libraries.yml": lib_ok, "p.info.yml": info_theme, "load.py": loader.replace("DEPS", "[]")}, {**y_over, "libraries_loader": "load.py"}, None),
+        ({**y_files, "p.libraries.yml": lib_ok, "load.py": loader.replace("DEPS", "[]").replace("'theme': {'css/y.css'", "'base': {'css/y.css'")}, {**y_over, "libraries_loader": "load.py"}, "D1b"),
+        ({**y_files, "p.libraries.yml": lib_ok, "load.py": loader.replace("DEPS", "['p/x']")}, {**y_over, "libraries_loader": "load.py"}, None),
+        ({**y_files, "p.libraries.yml": lib_ok, "load.py": loader.replace("DEPS", "['p/x']").replace("'css/y.css': {}", "'css/y.css': {'weight': 1}")}, {**y_over, "libraries_loader": "load.py"}, "D1a"),
         ({"css/layers.css": "@layer p.locked, p.reset, p.tokens, p.base, p.theme, p.utilities;", "p.libraries.yml": lib_ok.replace("base:", "theme:")}, {}, "D1"),
         ({"css/layers.css": "@layer p.locked, p.reset, p.tokens, p.base, p.theme, p.utilities;", "p.libraries.yml": lib_ok}, {"important_allow": {".x": ""}}, "L6"),
     ]

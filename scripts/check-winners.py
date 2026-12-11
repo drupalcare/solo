@@ -13,6 +13,11 @@ modules, core/misc and modules/contrib of a Drupal docroot (symlinks followed, a
 skipped); Claro only against solo-form-theme-settings; ThemeCssBuilder's generated region rules
 synthesized from solo_utilities. Order key: importance, layer (external @layer honoured; Solo is
 compared unlayered on both sides), specificity, load order.
+Load order (drupal_css_order.py, a port of core 11.4): group, then SMACSS category constant plus any weight the
+data still carries (an older revision), then library attach order (attached libraries sorted alphabetically,
+dependencies first, depth-first), then file order inside a library. Two Solo declarations are ordered on the
+smallest page that loads both: solo.info.yml's libraries plus their two libraries. A missing dependency
+therefore changes a winner.
 
 Usage (python3 -I):
   check-winners.py                      HEAD vs working tree; exit 0 = no changed winner
@@ -49,6 +54,7 @@ import tempfile
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import solo_libraries  # the full library set: static yml plus the generated libraries
+import drupal_css_order  # core's load order: group, category, library attach order, file order
 
 SOLO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UTIL = os.path.join(os.path.dirname(SOLO), 'solo_utilities', 'src', 'Css', 'ThemeCssBuilder.php')
@@ -196,25 +202,41 @@ def split_complex(sel):
 
 
 # ---- the trees -------------------------------------------------------------------------------
-def order(root):
-    """css file -> (category weight + weight, file index, library), from the full Solo library set.
+def css_order(root):
+    """(CssOrder of the tree, file -> (library, previous id)) from the full Solo library set.
 
-    The set is solo_libraries.py: static solo.libraries.yml plus the generated libraries. A tree
-    without libraries/solo-components.json (an older revision) is its full yml alone.
+    The set is solo_libraries.py: static solo.libraries.yml plus the generated libraries. A tree without
+    libraries/solo-components.json (an older revision) is its full yml alone. A renamed library is judged under
+    its previous id, so a tree before the rename and a tree after it pair up: the id comes from the deprecated
+    alias that lists the new one (an older tree has no aliases). Ordering uses the real library name.
     """
-    # Libraries are indexed by name, files keep their order inside a library. The old index was the
-    # position in solo.libraries.yml, which most libraries no longer have (they are generated), and
-    # Drupal itself breaks a same-weight tie by attach order, not by definition order. One fixed order
-    # for both trees means a winner changes only when a declaration, a weight or a category does.
-    # A renamed library is judged under its previous id, so a tree before the rename and a tree after it pair up:
-    # the id comes from the deprecated alias that lists the new one (an older tree has no aliases).
-    libs = solo_libraries.load(root)
+    libs = tree_libraries(root).load(root)
+    info = os.path.join(root, 'solo.info.yml')
+    page = drupal_css_order.info_libraries(info) if os.path.exists(info) else []
+    return order_from(libs, page)
+
+
+def tree_libraries(root):
+    """The library reader of the tree itself (its scripts/solo_libraries.py), so a revision whose data the current
+    reader rejects (2.0.0 data still carries weights) is read as that revision built it. Falls back to this one."""
+    own = os.path.join(root, 'scripts', 'solo_libraries.py')
+    if not os.path.exists(own) or os.path.samefile(own, solo_libraries.__file__):
+        return solo_libraries
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('solo_libraries_tree_%d' % (abs(hash(root)) % 10 ** 8), own)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def order_from(libs, page):
     previous = {d.split('/', 1)[1]: name for name, lib in libs.items() if lib.get('deprecated') for d in lib.get('dependencies', [])}
-    o = {}; idx = 0
-    for lib, cat, f, w in sorted(solo_libraries.css_entries(libs), key=lambda e: previous.get(e[0], e[0])):
-        if f.startswith('css/') and f.endswith('.css'):
-            o.setdefault(f, (CAT[cat] + w, idx, previous.get(lib, lib))); idx += 1
-    return o
+    ordr = drupal_css_order.CssOrder(libs, 'solo', page)
+    files = {}
+    for lib, cat, f, w in solo_libraries.css_entries(libs):
+        if f.endswith('.css'):
+            files.setdefault(f, (lib, previous.get(lib, lib)))
+    return ordr, files
 
 
 # Libraries split out of solo-global for occasional loading: paired as solo-global so the move is judged, not unpaired.
@@ -222,12 +244,24 @@ LIB_ALIAS = {'solo-sitemap': 'solo-global'}
 
 
 def decls_tree(root):
+    ordr, files = css_order(root)
+    return decls_from(ordr, files, lambda f: open(os.path.join(root, f), encoding='utf-8').read()
+                      if os.path.exists(os.path.join(root, f)) else None)
+
+
+def decls_from(ordr, files, read, prefix=('css/',)):
+    """Declarations of every library file; o is the all-libraries order (sorting, listing), ord/rlib give the
+    pair order in key_pair()."""
+    allpos = ordr.all_order()
     out = []
-    for f, (w, i, lib) in order(root).items():
-        if f.startswith('css/debug/') or not os.path.exists(os.path.join(root, f)): continue
-        for n, (ln, ctx, sel, p, v, imp) in enumerate(parse(open(os.path.join(root, f), encoding='utf-8').read())):
-            out.append(dict(f=f, n=n, ln=ln, ctx=ctx, sel=sel, p=p, v=v, imp=imp, lay=False, o=(w, i, ln),
-                            sp=specificity(sel), lib=LIB_ALIAS.get(lib, lib)))
+    for f, (lib, prev) in files.items():
+        if not f.startswith(prefix) or f.startswith('css/debug/'): continue
+        text = read(f)
+        if text is None: continue
+        for n, (ln, ctx, sel, p, v, imp) in enumerate(parse(text)):
+            out.append(dict(f=f, n=n, ln=ln, ctx=ctx, sel=sel, p=p, v=v, imp=imp, lay=False,
+                            o=(drupal_css_order.THEME_GROUP, allpos.get(f, -1), ln), ord=ordr, rlib=lib,
+                            sp=specificity(sel), lib=LIB_ALIAS.get(prev, prev)))
     return out
 
 
@@ -297,9 +331,19 @@ def conflict(a, b):
     return a == b or (not a.startswith('--') and not b.startswith('--') and (b.startswith(a + '-') or a.startswith(b + '-')))
 
 
-def key(d):
+def key(d, o=None):
     lay = d.get('lay', False)
-    return (d['imp'], (1 if lay else 0) if d['imp'] else (0 if lay else 1), d['sp'], d['o'])
+    return (d['imp'], (1 if lay else 0) if d['imp'] else (0 if lay else 1), d['sp'], d['o'] if o is None else o)
+
+
+def key_pair(a, b):
+    """key() of two declarations; two Solo declarations of one tree are ordered on the page that loads both."""
+    oa = ob = None
+    if a.get('ord') is not None and a.get('ord') is b.get('ord'):
+        pa, pb = a['ord'].pair_positions(a['f'], a['rlib'], b['f'], b['rlib'])
+        if pa is not None and pb is not None:
+            oa = (drupal_css_order.THEME_GROUP, pa, a['ln']); ob = (drupal_css_order.THEME_GROUP, pb, b['ln'])
+    return key(a, oa), key(b, ob)
 
 
 def pair_trees(before, after):
@@ -399,7 +443,7 @@ def compare(after, ext):
                 k = (id(a), id(b))
                 if k in seen: continue
                 seen.add(k); n += 1
-                kb = (key(a['b']), key(b['b'])); ka = (key(a), key(b))
+                kb = key_pair(a['b'], b['b']); ka = key_pair(a, b)
                 if kb[0] == kb[1] or ka[0] == ka[1]: continue
                 if (kb[0] > kb[1]) != (ka[0] > ka[1]): flips.append((a, b, ka[0] > ka[1]))
     return n, flips
@@ -407,7 +451,7 @@ def compare(after, ext):
 
 def git_tree(rev, dest):
     """Extract css, the libraries yml and, when the revision has them, the generated-library data."""
-    paths = ['css', 'solo.libraries.yml']
+    paths = ['css', 'solo.libraries.yml', 'solo.info.yml']
     listed = subprocess.run(['git', '-C', SOLO, 'ls-tree', '-r', '--name-only', rev, '--', 'libraries/solo-components.json'],
                             check=True, capture_output=True, text=True).stdout
     if listed.strip():
@@ -416,6 +460,11 @@ def git_tree(rev, dest):
                 paths.append(extra)
     data = subprocess.run(['git', '-C', SOLO, 'archive', rev] + paths, check=True, capture_output=True).stdout
     subprocess.run(['tar', '-x', '-C', dest], input=data, check=True)
+    # scripts/ is export-ignore (.gitattributes), so git archive leaves the revision's library reader out: git show.
+    reader = subprocess.run(['git', '-C', SOLO, 'show', '%s:scripts/solo_libraries.py' % rev], capture_output=True)
+    if reader.returncode == 0:
+        os.makedirs(os.path.join(dest, 'scripts'), exist_ok=True)
+        open(os.path.join(dest, 'scripts', 'solo_libraries.py'), 'wb').write(reader.stdout)
     return dest
 
 
@@ -531,20 +580,20 @@ def layer_rank(idx, ext_layered, imp):
 def solo_decls_all(root):
     """Every declaration of every stylesheet in the library set (css/ and fonts/), in load order, with its file's
     order key. Same ordering as order(); unlike decls_tree() it keeps the fonts."""
-    libs = {}
     problems = []
-    for name, lib in solo_libraries.libraries(root, problems).items(): libs[name] = lib
-    entries = []; seen = set(); idx = 0
-    for lib, cat, f, w in sorted(solo_libraries.css_entries(libs), key=lambda e: e[0]):
-        if (f.startswith('css/') or f.startswith('fonts/')) and f.endswith('.css') and f not in seen:
-            seen.add(f); entries.append((f, (CAT[cat] + w, idx, lib))); idx += 1
+    libs = dict(solo_libraries.libraries(root, problems))
+    info = os.path.join(root, 'solo.info.yml')
+    ordr, files = order_from(libs, drupal_css_order.info_libraries(info) if os.path.exists(info) else [])
+    allpos = ordr.all_order()
+    entries = sorted(((f, lib) for f, (lib, _) in files.items() if f.startswith(('css/', 'fonts/'))),
+                     key=lambda e: allpos.get(e[0], -1))
     out = []
-    for f, (w, i, lib) in entries:
+    for f, lib in entries:
         path = os.path.join(root, f)
         if not os.path.exists(path): continue
         for n, (ln, ctx, sel, p, v, imp) in enumerate(parse(open(path, encoding='utf-8').read())):
-            out.append(dict(f=f, n=n, ln=ln, ctx=ctx, sel=sel, p=p, v=v, imp=imp, lay=False, o=(w, i, ln),
-                            sp=specificity(sel), lib=lib))
+            out.append(dict(f=f, n=n, ln=ln, ctx=ctx, sel=sel, p=p, v=v, imp=imp, lay=False,
+                            o=(drupal_css_order.THEME_GROUP, allpos.get(f, -1), ln), sp=specificity(sel), lib=lib))
     return out, [f for f, _ in entries], problems
 
 
@@ -665,8 +714,29 @@ def run_layers(root, docroot, out, control_on):
     return 0 if ok and not unlisted and not unmapped else 2
 
 
+def self_test():
+    """Red fixture: two theme files on one subject; the dependency (late-sorting library first) decides the winner.
+    Same tree twice = green (0 changed winners); drop the dependency = red (1 changed winner)."""
+    css = {'css/theme/a.css': '.fx-box { color: red; }', 'css/theme/z.css': '.fx-box { color: blue; }'}
+    with_dep = {'aaa': {'css': {'theme': {'css/theme/a.css': {}}}, 'dependencies': ['solo/zzz']},
+                'zzz': {'css': {'theme': {'css/theme/z.css': {}}}}}
+    no_dep = {'aaa': {'css': {'theme': {'css/theme/a.css': {}}}}, 'zzz': with_dep['zzz']}
+    fails = 0
+    for name, before, after, want in (('green: same libraries', with_dep, with_dep, 0),
+                                      ('red: dependency removed', with_dep, no_dep, 1)):
+        b = decls_from(*order_from(before, []), css.get)
+        a = decls_from(*order_from(after, []), css.get)
+        pair_stable(b, a)
+        _, flips = compare([d for d in a if 'b' in d], [])
+        ok = len(flips) == want
+        fails += not ok
+        print('self-test %s: changed winners %d (want %d) %s' % (name, len(flips), want, 'OK' if ok else 'FAIL'))
+    return 1 if fails else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--self-test', action='store_true', help='run the dependency-order red/green fixture')
     ap.add_argument('--layers', action='store_true', help='list Solo declarations that win today and would lose once layered')
     ap.add_argument('--out', help='with --layers: write the grouped list to this markdown file')
     ap.add_argument('--control', action='store_true', help='with --layers: plant a known loser in the real run')
@@ -676,6 +746,8 @@ def main():
     ap.add_argument('--stable', action='store_true', help='pair by stable_key instead of file and position')
     ap.add_argument('--util-before', help='baseline ThemeCssBuilder.php: judge the generated region rules against it')
     a = ap.parse_args()
+    if a.self_test:
+        return self_test()
     if a.layers:
         return run_layers(SOLO, a.docroot, a.out, a.control)
     if a.hist:

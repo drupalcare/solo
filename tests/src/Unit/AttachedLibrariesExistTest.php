@@ -101,10 +101,10 @@ class AttachedLibrariesExistTest extends TestCase {
     }
 
     $this->assertSame([], $missing, sprintf(
-      "%d attached librar%s not declared by Solo. Drupal ignores "
+      "%d attached %s not declared by Solo. Drupal ignores "
       . "these silently - the feature never loads and nothing is logged:\n  - %s",
       count($missing),
-      count($missing) === 1 ? 'y is' : 'ies are',
+      count($missing) === 1 ? 'library is' : 'libraries are',
       implode("\n  - ", $missing)
     ));
   }
@@ -194,7 +194,7 @@ class AttachedLibrariesExistTest extends TestCase {
       }
       break;
     }
-    $this->assertNotEmpty($paths, 'No analysed paths parsed - the parser is wrong, not the config.');
+    $this->assertNotEmpty($paths, 'No analyzed paths parsed - the parser is wrong, not the config.');
 
     $missing = [];
     foreach ($paths as $path) {

@@ -1135,7 +1135,7 @@ form.system-theme-settings .solo-reference :is(thead th, th[scope="rowgroup"]) {
    sticky inside the menu, so the menu scrolls under it and the logo stays.
    The negative offset and margins cancel the menu's padding (sticky is
    measured inside it), so nothing shows above the logo;
-   the accent and soft colours above are the Solo palette. */
+   the accent and soft colors above are the Solo palette. */
 .solo-nav::before {
   position: sticky;
   z-index: 1;

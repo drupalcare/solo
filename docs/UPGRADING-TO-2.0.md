@@ -157,7 +157,7 @@ Solo 2 no longer ships 205 font files that 1.0.39 shipped. If you picked one of 
 ## JavaScript and libraries
 
 - **Library ids.** The old library ids that Solo 2 renamed keep working as deprecated aliases. Using one prints this deprecation message, where the library id and its replacement are filled in: "The %library_id% asset library is deprecated in solo 2.0.0. Use {use} instead." (`SoloLibraryDefinitions.php:44`). Rewrite them with `drush solo:migrate-classes mytheme --apply --yml` when you have time. The library `solo/w3-css` is reported, not rewritten: pick its replacement from the list in `docs/CLASS-MIGRATION.md`.
-- **JavaScript behaviour names.** Old behaviour names keep working through aliases. Custom JavaScript that uses Solo once ids, or loads one of the four removed JavaScript files, must use the new names in `docs/CLASS-MIGRATION.md`. The migration command reports JavaScript file renames and leaves the change to you.
+- **JavaScript behavior names.** Old behavior names keep working through aliases. Custom JavaScript that uses Solo once ids, or loads one of the four removed JavaScript files, must use the new names in `docs/CLASS-MIGRATION.md`. The migration command reports JavaScript file renames and leaves the change to you.
 - **Stylesheets.** If your theme overrides or loads a Solo CSS file by path, use the new path from `docs/CLASS-MIGRATION.md`. The command reports these.
 - **PHP.** The method `ColorSchemesNegotiator::evaluateRules()` is kept, so code written for Solo Utilities 1 keeps working, and returns the same scheme as `::negotiate()`. New code should call `::negotiate()` and apply its cacheability to the render array (`ColorSchemesNegotiator.php:115`).
 

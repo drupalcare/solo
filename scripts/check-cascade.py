@@ -7,8 +7,14 @@ Static only: reads CSS, the Solo library set (solo_libraries.py) and ThemeCssBui
 Winner model (CSS Cascade 5): !important beats normal; for normal declarations
 unlayered beats layered, for !important layered beats unlayered; then
 specificity; then load order. Load order is Drupal's: group (module CSS 0,
-theme CSS 100, LibraryDiscoveryParser.php:162), then category + weight
-(common.inc:80-102), then file order, then line (AssetResolver::sort).
+theme CSS 100, LibraryDiscoveryParser.php:162), then category constant
+(common.inc:80-102) plus any weight still in the data, then library attach
+order (attached libraries alphabetical, dependencies first, depth-first:
+LibraryDependencyResolver, AssetResolver::getLibrariesToLoad), then file order
+inside a library, then line (AssetResolver::sort). drupal_css_order.py holds
+that model. Two Solo declarations are ordered on the smallest page that loads
+both: solo.info.yml's libraries plus their two libraries, so a missing
+dependency changes the result. Other projects' files keep their own order key.
 
 Two declarations "meet" when they set the same property and their subjects
 share a class or id (aliases below). This is a heuristic: it ignores media
@@ -35,6 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import solo_libraries  # the full Solo library set: static yml plus the generated libraries
+import drupal_css_order  # core's load order: group, category, library attach order, file order
 CAT = {'base': -200, 'layout': -100, 'component': 0, 'state': 100, 'theme': 200}
 ADMIN_LIBS = {'admin-form-theme-settings', 'layout-node-edit', 'debug-menu'}
 ADMIN_FILES = ('css/theme/solo-ckeditor', 'css/debug/', 'css/components/solo-layout-builder.css')
@@ -165,16 +172,22 @@ def libraries(path):
     return o
 
 def solo_libraries_order(solo):
-    """file -> (category weight, file index, library name) for Solo, from the full library set.
+    """(CssOrder, file -> library) for Solo, from the full library set.
 
     The set is solo_libraries.py: static solo.libraries.yml plus the generated libraries. Other
     projects keep their own *.libraries.yml and are read by libraries() above.
     """
-    o = {}
-    for idx, (lib, cat, f, w) in enumerate(solo_libraries.css_entries(solo_libraries.load(solo))):
+    libs = solo_libraries.load(solo)
+    info = os.path.join(solo, 'solo.info.yml')
+    page = drupal_css_order.info_libraries(info) if os.path.exists(info) else []
+    return libs_order(libs, page)
+
+def libs_order(libs, page):
+    files = {}
+    for lib, cat, f, w in solo_libraries.css_entries(libs):
         if re.fullmatch(r'[\w./-]+\.css', f):
-            o.setdefault(f, (CAT[cat] + w, idx, lib))
-    return o
+            files.setdefault(f, lib)
+    return drupal_css_order.CssOrder(libs, 'solo', page), files
 
 def decl(src, f, ln, ctx, sel, p, v, imp, group, w, idx, lib):
     lay = [c for c in ctx if c.startswith('@layer ')]
@@ -184,14 +197,22 @@ def decl(src, f, ln, ctx, sel, p, v, imp, group, w, idx, lib):
                 sp=specificity(sel), o=(group, w, idx, ln), sj=subject(sel), lib=lib)
 
 def solo_decls(solo):
+    ordr, files = solo_libraries_order(solo)
+    return solo_decls_from(ordr, files, lambda f: open(os.path.join(solo, f), encoding='utf-8').read()
+                           if os.path.exists(os.path.join(solo, f)) else None)
+
+def solo_decls_from(ordr, files, read):
     out = []
-    for f, (w, idx, lib) in solo_libraries_order(solo).items():
+    allpos = ordr.all_order()
+    for f, lib in files.items():
         if lib in ADMIN_LIBS or f.startswith(ADMIN_FILES): continue
-        fp = os.path.join(solo, f)
-        if not os.path.exists(fp): continue
+        text = read(f)
+        if text is None: continue
         kind = 'scheme' if f.startswith(SCHEME_FILES) else 'component' if f.startswith(COMPONENT_FOLDERS) else 'solo'
-        for r in parse(open(fp, encoding='utf-8').read()):
-            out.append(dict(decl(kind, f, *r, 100, w, idx, lib)))
+        for r in parse(text):
+            d = decl(kind, f, *r, drupal_css_order.THEME_GROUP, 0, allpos.get(f, -1), lib)
+            d['ord'] = ordr
+            out.append(d)
     return out
 
 def need(pattern, text, path, what, flags=0):
@@ -213,13 +234,24 @@ def need(pattern, text, path, what, flags=0):
     return m
 
 def registrar_order(lane):
-    """(group, settings, custom file, inline box weights) from ThemeLibraryRegistrar.php."""
+    """(group, settings, custom file, inline box order keys) from ThemeLibraryRegistrar.php.
+
+    Current solo_utilities: no weights (deprecated in Drupal 11.5); the three files share one library, one
+    category and one group, so their order is the order stylesheets() adds them ($assets->settingsCss,
+    customCss, inlineCss). An older copy with SETTINGS_WEIGHT / CUSTOM_WEIGHT / INLINE_WEIGHT is read as before.
+    """
     path = os.path.join(lane, 'solo_utilities/src/Css/ThemeLibraryRegistrar.php')
     reglib = open(path, encoding='utf-8').read()
     num = lambda name: int(need(r'\b' + name + r' = (-?\d+);', reglib, path, 'constant ' + name).group(1))
-    # The library lists all three files under the theme category.
-    return (num('GROUP'), num('SETTINGS_WEIGHT') + CAT['theme'], num('CUSTOM_WEIGHT') + CAT['theme'],
-            num('INLINE_WEIGHT') + CAT['theme'])
+    if re.search(r'\bSETTINGS_WEIGHT = ', reglib):
+        # The library lists all three files under the theme category.
+        return (num('GROUP'), num('SETTINGS_WEIGHT') + CAT['theme'], num('CUSTOM_WEIGHT') + CAT['theme'],
+                num('INLINE_WEIGHT') + CAT['theme'])
+    body = need(r'function stylesheets\(.*?\n  \}\n', reglib, path, 'method stylesheets()', re.S).group(0)
+    pos = [need(r'\$assets->' + k + r'\b', body, path, '$assets->' + k + ' in stylesheets()').start()
+           for k in ('settingsCss', 'customCss', 'inlineCss')]
+    rank = {p: i for i, p in enumerate(sorted(pos))}
+    return (num('GROUP'),) + tuple(CAT['theme'] + rank[p] for p in pos)
 
 def region_selectors(lane):
     """(region, selector) pairs and color properties, read from ThemeCssBuilder.php (the source of truth)."""
@@ -270,8 +302,9 @@ def typed_check(name, targets, group, w, label='typed twin'):
     for d in targets:
         if LOCKED and d.get('layer') == LOCKED:
             continue
-        t = dict(d, src='typed', layered=False, o=(group, w, 0, d['ln']))
-        if rank(t) > rank(d): held += 1
+        t = dict(d, src='typed', layered=False, o=(group, w, 0, d['ln']), ord=None)
+        rt, rd = rank_pair(t, d)
+        if rt > rd: held += 1
         else: lost.append('%s | %s' % (label, ident(d)))
     return name, held, sorted(set(lost))
 
@@ -293,9 +326,19 @@ def lane_decls(lane, project):
     return out
 
 # ---------------------------------------------------------------- cascade
-def rank(d):
+def rank(d, o=None):
     lay = 0 if d['layered'] else 1
-    return (1, 1 - lay, d['sp'], d['o']) if d['imp'] else (0, lay, d['sp'], d['o'])
+    o = d['o'] if o is None else o
+    return (1, 1 - lay, d['sp'], o) if d['imp'] else (0, lay, d['sp'], o)
+
+def rank_pair(a, b):
+    """rank() of two declarations; two Solo declarations are ordered on the page that loads both."""
+    oa = ob = None
+    if a.get('ord') is not None and a.get('ord') is b.get('ord'):
+        pa, pb = a['ord'].pair_positions(a['f'], a['lib'], b['f'], b['lib'])
+        if pa is not None and pb is not None:
+            oa = (drupal_css_order.THEME_GROUP, 0, pa, a['ln']); ob = (drupal_css_order.THEME_GROUP, 0, pb, b['ln'])
+    return rank(a, oa), rank(b, ob)
 
 def meet(a, b):
     return a['p'] == b['p'] and a['sj'] & b['sj'] and a['v'] != b['v']
@@ -316,7 +359,8 @@ def pair_check(name, winners, losers, prop_filter=None):
                 k = (id(a), id(b))
                 if k in seen or not meet(a, b): continue
                 seen.add(k)
-                if rank(a) > rank(b): held += 1
+                ra, rb = rank_pair(a, b)
+                if ra > rb: held += 1
                 else: lost.append('%s | %s' % (ident(a), ident(b)))
     return name, held, sorted(set(lost))
 
@@ -329,12 +373,31 @@ def ownership(groups):
                     bad.append('%s sets %s owned by %s' % (ident(d), ns, '/'.join(sorted(allowed))))
     return 'P5 one owner per token namespace', 0, sorted(set(bad))
 
+def self_test():
+    """Red fixture through pair_check: a scheme file must beat a component file of the same category because its
+    library depends on the component library (which sorts later). Green with the dependency, red without it."""
+    css = {'css/theme/solo-scheme-fx.css': '.solo-fx { color: red; }', 'css/components/solo-fx.css': '.solo-fx { color: blue; }'}
+    comp = {'css': {'theme': {'css/components/solo-fx.css': {}}}}
+    fails = 0
+    for name, deps, want in (('green: dependency present', ['solo/zzz-comp'], 0), ('red: dependency removed', [], 1)):
+        libs = {'aaa-scheme': {'css': {'theme': {'css/theme/solo-scheme-fx.css': {}}}, 'dependencies': deps}, 'zzz-comp': comp}
+        decls = solo_decls_from(*libs_order(libs, []), css.get)
+        _, held, lost = pair_check('fixture', [d for d in decls if d['src'] == 'scheme'],
+                                   [d for d in decls if d['src'] == 'component'])
+        ok = len(lost) == want and held == 1 - want
+        fails += not ok
+        print('self-test %s: held %d losing %d (want losing %d) %s' % (name, held, len(lost), want, 'OK' if ok else 'FAIL'))
+    return 1 if fails else 0
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument('--self-test', action='store_true', help='run the dependency-order red/green fixture')
     ap.add_argument('--solo', default=os.path.dirname(HERE))
     ap.add_argument('--lane', default=os.path.dirname(os.path.dirname(HERE)))
     ap.add_argument('--list', action='store_true', help='print every losing pair')
     a = ap.parse_args()
+    if a.self_test:
+        return self_test()
     global LOCKED
     LOCKED = json.load(open(os.path.join(a.solo, 'css-layers.json'))).get('locked_layer', '')
     group, settings_w, custom_w, inline_w = registrar_order(a.lane)
@@ -344,7 +407,7 @@ def main():
     schemes = [d for d in solo if d['src'] == 'scheme']
     comps = [d for d in solo if d['src'] == 'component']
     # Typed file twins, as P6a-c build them: the inline box must also beat these.
-    typed_file = [dict(d, src='typed', layered=False, o=(group, custom_w, 0, d['ln']))
+    typed_file = [dict(d, src='typed', layered=False, o=(group, custom_w, 0, d['ln']), ord=None)
                   for d in solo + gen]
     vvj_layered = [d for p in VVJ for d in lane.get(p, []) if d['layered']]
     checks = [

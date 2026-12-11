@@ -5,10 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\solo\Unit;
 
 use Drupal\Core\Entity\EntityStorageInterface;
-use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\Core\Config\TypedConfigManagerInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\Core\Extension\ExtensionPathResolver;
 use Drupal\Core\Extension\ThemeExtensionList;
 use Drupal\Core\Extension\ThemeSettingsProvider;
 use Drupal\Core\StringTranslation\TranslationInterface;

@@ -2,12 +2,12 @@
   "libraries": [
     {
       "id": "base-region-properties",
-      "css": [{ "path": "css/base/solo-region-properties.css", "category": "base", "weight": -210 }],
+      "css": [{ "path": "css/base/solo-region-properties.css", "category": "base" }],
       "dependencies": ["solo/base-layers"]
     },
     {
       "id": "base-region-legacy",
-      "css": [{ "path": "css/base/solo-region-legacy.css", "category": "base", "weight": -205 }],
+      "css": [{ "path": "css/base/solo-region-legacy.css", "category": "base" }],
       "dependencies": ["solo/base-layers"]
     },
     {
@@ -98,9 +98,9 @@
       "id": "admin-form-theme-settings",
       "was": "solo-form-theme-settings",
       "css": [
-        "css/admin/solo-form-theme-settings.css",
-        { "path": "css/admin/solo-form-class-swatches.css", "weight": 201 },
-        { "path": "css/admin/solo-form-scheme-picker.css", "weight": 202 }
+        { "path": "css/admin/solo-form-theme-settings.css", "category": "component" },
+        { "path": "css/admin/solo-form-class-swatches.css", "category": "state" },
+        { "path": "css/admin/solo-form-scheme-picker.css", "category": "state" }
       ],
       "js": [
         "js/admin/solo-form-theme-settings.js",
@@ -154,22 +154,22 @@
     {
       "id": "layout-user-login",
       "was": "solo-user-login-custom",
-      "css": ["css/layout/solo-user-login.css"]
+      "css": [{ "path": "css/layout/solo-user-login.css", "category": "state" }]
     },
     {
       "id": "layout-node-edit",
       "was": "solo-node-edit-form",
-      "css": ["css/layout/solo-node-edit.css"]
+      "css": [{ "path": "css/layout/solo-node-edit.css", "category": "state" }]
     },
     {
       "id": "component-menu-local-action",
       "was": "solo-action-links",
-      "css": [{ "path": "css/components/solo-menu-local-action.css", "category": "theme" }]
+      "css": [{ "path": "css/components/solo-menu-local-action.css", "category": "state" }]
     },
     {
       "id": "theme-css-dynamic",
       "was": "solo-css-dynamic",
-      "css": [{ "path": "public://solo/css/solo-css-dynamic.css", "category": "theme", "weight": 999 }]
+      "css": [{ "path": "public://solo/css/solo-css-dynamic.css", "category": "theme" }]
     },
     {
       "id": "theme-js-dynamic",
@@ -194,55 +194,68 @@
           "gpl-compatible": true
         }
       },
-      "css": [{ "path": "css/w3-css/w3.css", "category": "base", "weight": -202 }]
+      "css": [{ "path": "css/w3-css/w3.css", "category": "base" }],
+      "dependencies": ["solo/base-layers"]
     },
     {
       "id": "utilities-extended-classes",
-      "css": [{ "path": "css/utilities/solo-extended-classes.css", "category": "base", "weight": -201 }]
+      "css": [{ "path": "css/utilities/solo-extended-classes.css", "category": "base" }],
+      "dependencies": ["solo/base-layers"]
     },
     {
       "id": "utilities-color-camouflage",
-      "css": [{ "path": "css/utilities/solo-color-camouflage.css", "category": "base", "weight": -201 }]
+      "css": [{ "path": "css/utilities/solo-color-camouflage.css", "category": "base" }],
+      "dependencies": ["solo/base-layers"]
     },
     {
       "id": "utilities-color-european-signal",
-      "css": [{ "path": "css/utilities/solo-color-european-signal.css", "category": "base", "weight": -201 }]
+      "css": [{ "path": "css/utilities/solo-color-european-signal.css", "category": "base" }],
+      "dependencies": ["solo/base-layers"]
     },
     {
       "id": "utilities-color-fashion",
-      "css": [{ "path": "css/utilities/solo-color-fashion.css", "category": "base", "weight": -201 }]
+      "css": [{ "path": "css/utilities/solo-color-fashion.css", "category": "base" }],
+      "dependencies": ["solo/base-layers"]
     },
     {
       "id": "utilities-color-flat-ui",
-      "css": [{ "path": "css/utilities/solo-color-flat-ui.css", "category": "base", "weight": -201 }]
+      "css": [{ "path": "css/utilities/solo-color-flat-ui.css", "category": "base" }],
+      "dependencies": ["solo/base-layers"]
     },
     {
       "id": "utilities-color-food",
-      "css": [{ "path": "css/utilities/solo-color-food.css", "category": "base", "weight": -201 }]
+      "css": [{ "path": "css/utilities/solo-color-food.css", "category": "base" }],
+      "dependencies": ["solo/base-layers"]
     },
     {
       "id": "utilities-color-ios",
-      "css": [{ "path": "css/utilities/solo-color-ios.css", "category": "base", "weight": -201 }]
+      "css": [{ "path": "css/utilities/solo-color-ios.css", "category": "base" }],
+      "dependencies": ["solo/base-layers"]
     },
     {
       "id": "utilities-color-metro-ui",
-      "css": [{ "path": "css/utilities/solo-color-metro-ui.css", "category": "base", "weight": -201 }]
+      "css": [{ "path": "css/utilities/solo-color-metro-ui.css", "category": "base" }],
+      "dependencies": ["solo/base-layers"]
     },
     {
       "id": "utilities-color-us-highway",
-      "css": [{ "path": "css/utilities/solo-color-us-highway.css", "category": "base", "weight": -201 }]
+      "css": [{ "path": "css/utilities/solo-color-us-highway.css", "category": "base" }],
+      "dependencies": ["solo/base-layers"]
     },
     {
       "id": "utilities-color-us-safety",
-      "css": [{ "path": "css/utilities/solo-color-us-safety.css", "category": "base", "weight": -201 }]
+      "css": [{ "path": "css/utilities/solo-color-us-safety.css", "category": "base" }],
+      "dependencies": ["solo/base-layers"]
     },
     {
       "id": "utilities-color-vivid",
-      "css": [{ "path": "css/utilities/solo-color-vivid.css", "category": "base", "weight": -201 }]
+      "css": [{ "path": "css/utilities/solo-color-vivid.css", "category": "base" }],
+      "dependencies": ["solo/base-layers"]
     },
     {
       "id": "utilities-color-win8",
-      "css": [{ "path": "css/utilities/solo-color-win8.css", "category": "base", "weight": -201 }]
+      "css": [{ "path": "css/utilities/solo-color-win8.css", "category": "base" }],
+      "dependencies": ["solo/base-layers"]
     },
     {
       "id": "bundle-w3-css",
@@ -265,6 +278,6 @@
     }
   ],
   "globs": [
-    { "pattern": "css/theme/solo-scheme-*.css", "prefix": "theme-", "strip": "solo-", "category": "theme", "weight": -10 }
+    { "pattern": "css/theme/solo-scheme-*.css", "prefix": "theme-", "strip": "solo-", "category": "state" }
   ]
 }

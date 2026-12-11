@@ -14,7 +14,7 @@ use Drupal\solo_utilities\Css\ThemeCssBuilder;
 use PHPUnit\Framework\Attributes\Group;
 
 require_once __DIR__ . '/SoloCharacterizationBase.php';
-require_once __DIR__ . '/SoloHookHarness.php';
+require_once __DIR__ . '/SoloHookHarnessTrait.php';
 
 /**
  * Records the region helpers (conversion rule 4 and 9).
@@ -34,7 +34,7 @@ require_once __DIR__ . '/SoloHookHarness.php';
 #[Group('solo')]
 class RegionsCharacterizationTest extends SoloCharacterizationBase {
 
-  use SoloHookHarness;
+  use SoloHookHarnessTrait;
 
   /**
    * The 30 site regions, in order. The order is the contract.
@@ -147,7 +147,7 @@ class RegionsCharacterizationTest extends SoloCharacterizationBase {
    * emits nothing and its field name is reported". The value is refused, not
    * written, and the field is listed.
    */
-  public function testRegionAttributesForRegionIsNotSanitised(): void {
+  public function testRegionAttributesForRegionIsNotSanitized(): void {
     $this->settings = ['regions.header.colors.background' => 'red;background:url(x)'];
     $assets = $this->cssBuilder->build('solo');
     $this->assertSame('', $assets->settingsCss);

@@ -8,24 +8,24 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests that the region link colour rule out-ranks solo-normalize.css.
+ * Tests that the region link color rule out-ranks solo-normalize.css.
  *
- * Issue #3629228: from 1.0.35 the Main Container "link text" colour did
+ * Issue #3629228: from 1.0.35 the Main Container "link text" color did
  * nothing. 64b41d0 wrapped the whole link rule in :where(), which gave it zero
  * specificity, so solo-normalize.css (`a { all: unset }`, `li a { color:
- * inherit }`) won and every link fell back to the text colour. Measured on
+ * inherit }`) won and every link fell back to the text color. Measured on
  * sts.local: links rendered rgb(0,0,0) with --r-link set to #ce103d.
  *
  * The rule must keep the a:not(...) part OUTSIDE :where(), so it scores
  * (0,1,1): above normalize, and still below a paragraph's own link rules
- * (0,2,0) and up, so section link colours keep winning.
+ * (0,2,0) and up, so section link colors keep winning.
  *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  *
  * @group solo
  */
 #[Group('solo')]
-class RegionLinkColourRuleTest extends TestCase {
+class RegionLinkColorRuleTest extends TestCase {
 
   /**
    * Returns [selector, body] for each rule in the regions stylesheet.
@@ -58,7 +58,7 @@ class RegionLinkColourRuleTest extends TestCase {
           . 'solo-normalize.css wins (#3629228).');
       }
     }
-    $this->assertSame(1, $found['--r-link,'], 'Expected exactly one link colour rule.');
+    $this->assertSame(1, $found['--r-link,'], 'Expected exactly one link color rule.');
     $this->assertSame(1, $found['--r-link-hover,'], 'Expected exactly one link hover rule.');
   }
 

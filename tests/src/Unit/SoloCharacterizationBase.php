@@ -54,7 +54,7 @@ abstract class SoloCharacterizationBase extends TestCase {
     require_once $core . '/includes/bootstrap.inc';
     $this->settings = [];
     $this->container = new ContainerBuilder();
-    $provider = $this->createMock(ThemeSettingsProvider::class);
+    $provider = $this->createStub(ThemeSettingsProvider::class);
     $provider->method('getSetting')->willReturnCallback(fn(string $name) => $this->settings[$name] ?? NULL);
     $this->container->set(ThemeSettingsProvider::class, $provider);
     \Drupal::setContainer($this->container);

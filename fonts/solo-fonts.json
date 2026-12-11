@@ -768,7 +768,7 @@
       "id": "font-awesome-7-in",
       "was": "font-awesome-4-in",
       "meta": { "Version": "7.0.1" },
-      "css": [{ "path": "fonts/font-awesome-7.0.1.css", "weight": -200 }]
+      "css": [{ "path": "fonts/font-awesome-7.0.1.css" }]
     },
     {
       "id": "font-awesome-7-ex",
@@ -783,8 +783,7 @@
           "path": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css",
           "type": "external",
           "minified": true,
-          "attributes": { "integrity": "sha384-rWj9FmWWt3OMqd9vBkWRhFavvVUYalYqGPoMdL1brs/qvvqz88gvLShYa4hKNyqb", "crossorigin": "anonymous" },
-          "weight": -200
+          "attributes": { "integrity": "sha384-rWj9FmWWt3OMqd9vBkWRhFavvVUYalYqGPoMdL1brs/qvvqz88gvLShYa4hKNyqb", "crossorigin": "anonymous" }
         }
       ]
     }

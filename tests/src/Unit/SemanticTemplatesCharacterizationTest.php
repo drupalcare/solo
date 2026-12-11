@@ -12,9 +12,8 @@ use PHPUnit\Framework\TestCase;
  *
  * Two kinds of assertion: the hooks every class, id and attribute that must
  * stay (so a fix cannot drop a feature or a sub-theme's selector), and the
- * ARIA defects fixed on 2.0.x-dev (planning/semantic-html-audit.md section 3,
- * SS-D1 to SS-D4), plus the D12 template sync. SS-D1 (landmark elements) and
- * the breadcrumb ol were held in batch 2 and applied in 2.0.x as a new major;
+ * ARIA defects fixed on 2.0.x-dev (SS-D1 to SS-D4), plus the D12 template
+ * sync. SS-D1 (landmark elements) and the breadcrumb ol were held in batch 2 and applied in 2.0.x as a new major;
  * the upgrade notes carry the sub-theme impact.
  *
  * Source-level on purpose: the templates need Twig and Drupal filters to

@@ -4,11 +4,11 @@
  *
  * An unlayered declaration beats every @layer at any specificity. Each rule
  * below won against an unlayered core, contrib, Paragraphs Bundles or VVJ
- * stylesheet before Solo was layered (listed by
- * planning/solo-layer-losers-2026-11-10.md) and would lose to it once the
- * rule sat in a layer. Each is moved here unchanged (same selector, same
- * value), so the look stays the same. The comment above each rule names the
- * Solo file it came from and the rival stylesheet:line it answers.
+ * stylesheet before Solo was layered (census of 2026-11-10) and would lose
+ * to it once the rule sat in a layer. Each is moved here unchanged (same
+ * selector, same value), so the look stays the same. The comment above each
+ * rule names the Solo file it came from and the rival stylesheet:line it
+ * answers.
  *
  * A selector that was a bare element or class outside Solo's own names is
  * prefixed with :where(.solo-page) here: zero added specificity, and it keeps

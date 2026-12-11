@@ -102,3 +102,37 @@ reglib
 # Color names quoted in the predefined scheme comments (Bleu De France, Astros Navy)
 Bleu
 Astros
+# Contrib module and library names quoted in file headers and the change map
+addtoany
+blazy
+colorbox
+fancytree
+fieldbook
+flybox
+fontawesome
+fullwidth
+likert
+nativegrid
+treetable
+yoast
+# Paragraphs Bundles pattern names quoted in file headers
+dockrail
+inkfill
+nightstory
+# W3.CSS class names shipped as classes (the W3.CSS spelling is kept)
+twothird
+threequarter
+# Solo color names shipped as custom properties and classes (change map)
+amberglow
+aspargus
+butterum
+camo
+emperador
+paloma
+peche
+schoolbus
+codespan
+# Shipped file and key names quoted in the change map (not typos, never renamed)
+stylelintignore
+unlayer
+googel

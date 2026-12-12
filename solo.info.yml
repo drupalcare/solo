@@ -1,6 +1,6 @@
 name: 'Solo'
 type: theme
-description: 'Provides a responsive, accessible theme built on W3.CSS, with 24 regions, 50 color schemes and layout settings, all set from the theme settings.'
+description: 'Provides a responsive, accessible theme built on W3.CSS, with 24 regions, 50 color schemes and layout settings, all set from the theme settings. <a href="https://docs.flashwebcenter.com/solo">Documentation</a>, <a href="https://solo.flashwebcenter.com/solo">Live demo</a>'
 package: 'Solo'
 base theme: false
 core_version_requirement: ^11.3 || ^12

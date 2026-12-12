@@ -15,9 +15,9 @@
   {% if site_logo %}
     <a href="{{ path('<front>') }}" class="solo-menu-branding__logo"{% if site_name %} aria-label="{{ site_name }}"{% elseif logo_default == 1 %} aria-label="{{ logo_label }}"{% endif %}>
       {% if logo_default != 1 %}
-        <img src="{{ site_logo }}" class="solo-branding__logo-image" alt="{{ site_name ? '' : logo_label }}" />
+        <img src="{{ site_logo }}" class="solo-branding__logo-image" alt="{{ site_name ? '' : logo_label }}"{% if logo_width and logo_height %} width="{{ logo_width }}" height="{{ logo_height }}"{% endif %} />
       {% else %}
-        {{ include('@solo/partials/svg/_svg-logo.html.twig', {solo_path: solo_path}, false) }}
+        {{ include('@solo/partials/svg/_svg-logo.html.twig', {solo_path}, false) }}
       {% endif %}
       {% if site_name %}
         <strong class="solo-menu-branding__site-name"><span>{{ site_name }}</span></strong>

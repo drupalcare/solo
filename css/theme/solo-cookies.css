@@ -1,11 +1,4 @@
 @layer solo.theme {
-  :where(.solo-page) .cookiesjsr-banner,
-  #solo-page-wrapper .cookiesjsr-layer div,
-  #solo-page-wrapper .cookiesjsr-layer header,
-  :where(.solo-page .cookiesjsr-layer) footer {
-    color: var(--r-text);
-  }
-
   :where(.solo-page) .cookiesjsr-banner {
     z-index: 5000;
     border-block-start: 3px solid var(--r-border);

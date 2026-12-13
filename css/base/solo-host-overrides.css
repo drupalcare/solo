@@ -1996,11 +1996,14 @@ a.solo-image--clickable:hover > picture > img.solo-image {
 
 /* ==== from css/theme/solo-cookies.css ==== */
 
-/* solo-cookies.css:4, answers paragraph-bundle-node-reference.css:34, paragraph-bundle-node-reference.css:84, paragraph-bundle-accordion.css:66 (+14 more) */
+/* solo-cookies.css:4, answers paragraph-bundle-node-reference.css:34, paragraph-bundle-node-reference.css:84, paragraph-bundle-accordion.css:66 (+14 more).
+ * color also answers the cookies module's banner stylesheet (cookiesjsr.min.css, color: var(--banner-font-color, #fff)):
+ * with the text color in a layer and the background here, the banner showed white text on the scheme's white background. */
 :where(.solo-page) .cookiesjsr-banner,
 #solo-page-wrapper .cookiesjsr-layer div,
 #solo-page-wrapper .cookiesjsr-layer header,
 :where(.solo-page .cookiesjsr-layer) footer {
+  color: var(--r-text);
   border-color: var(--r-border, var(--solo-border-default));
   background-color: var(--r-background);
   background-image: var(--r-background-image, var(--r-background)); /* a gradient in --r-background paints as an image; a plain color leaves it none */

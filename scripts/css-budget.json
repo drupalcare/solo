@@ -1,11 +1,11 @@
 {
   "folders": {
     "base": {
-      "declarations": 3061,
+      "declarations": 3063,
       "files": 10,
       "important": 105,
       "over_020": 978,
-      "with_id": 299
+      "with_id": 301
     },
     "breakpoints": {
       "declarations": 2668,
@@ -15,7 +15,7 @@
       "with_id": 340
     },
     "components": {
-      "declarations": 2601,
+      "declarations": 2609,
       "files": 37,
       "important": 385,
       "over_020": 567,
@@ -36,11 +36,11 @@
       "with_id": 0
     },
     "theme": {
-      "declarations": 874,
+      "declarations": 870,
       "files": 16,
       "important": 285,
-      "over_020": 282,
-      "with_id": 153
+      "over_020": 280,
+      "with_id": 151
     },
     "utilities": {
       "declarations": 2503,

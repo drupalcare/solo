@@ -60,9 +60,7 @@
   }
 
   :where(.solo-fixed-search-block__inner form) .form-search,
-  :where(.solo-fixed-search__inner form) .form-search,
-  :where(.solo-fixed-search-block__inner form) .form-submit,
-  :where(.solo-fixed-search__inner form) .form-submit {
+  :where(.solo-fixed-search__inner form) .form-search {
     padding-block-start: var(--solo-px20);
     padding-block-end: var(--solo-px20);
   }
@@ -105,6 +103,14 @@
 .solo-fixed-search__inner .solo-search-block-form .form-actions {
   margin-block: 0 !important;
   margin-inline: auto !important;
+}
+
+/* unlayered: the search button's padding must match the search field's (above, in the layer), or the button
+   is shorter than the field. solo-host-overrides.css sets every submit button's padding unlayered, and an
+   unlayered rule beats any layered one, so this answer is unlayered too. */
+.solo-fixed-search-block__inner .form-submit,
+.solo-fixed-search__inner .form-submit {
+  padding-block: var(--solo-px20);
 }
 
 .solo-fixed-search-block__inner .solo-fixed-search-block__close button,

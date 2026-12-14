@@ -1,5 +1,7 @@
 # Upgrading Solo from 1.0.39 to 2.0
 
+Every command in this guide, in the order you run it, is also listed on one page: `docs/COMMANDS.md`.
+
 This guide covers every change between Solo 1.0.39 (the last 1.x release) and Solo 2.0, and every step a site owner or sub-theme author has to take. It is long on purpose: read the sections that apply to your site and skip the rest. A complete, automatically generated list of every changed file, setting, class and library is in `docs/UPGRADE-1.0.39-TO-2.0.0.md`. This guide does not repeat it. The full list of renamed classes, ids, CSS variables, files, library ids and JavaScript names is in `docs/CLASS-MIGRATION.md`. A shorter page for site builders is on the documentation site: https://docs.flashwebcenter.com/solo/upgrading-from-solo-1. The documentation for the theme is at https://docs.flashwebcenter.com/solo.
 
 In Solo 2 the theme's settings form and all of its logic live in the Solo Utilities module. The theme requires it, and the update installs it for you if it is missing. The Solo Utilities side of the upgrade, with its drush commands, is described in `solo_utilities/docs/UPGRADING-TO-2.0.md` and in the documentation at https://docs.flashwebcenter.com/solo-utilities.

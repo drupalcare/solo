@@ -1681,32 +1681,32 @@ html.solo-preloader-enabled.solo-preloader-active body {
 /* ==== from css/components/solo-status-messages.css ==== */
 
 /* Additional specificity to override contrib modules. */
-/* solo-status-messages.css:26, answers webform.element.message.info.css:8, webform.promotions.css:9 */
+/* solo-status-messages.css:25, answers webform.element.message.info.css:8, webform.promotions.css:9 */
 :where(.solo-page) :where(.webform-message) .messages.messages--webform .messages.messages-list__item {
   background-image: none;
 }
 
-/* solo-status-messages.css:108, answers selectify-base.css:203 */
+/* solo-status-messages.css:107, answers selectify-base.css:203 */
 :where(.solo-page) .messages__icon svg {
   vertical-align: top;
 }
 
-/* solo-status-messages.css:199, answers webform.element.message.info.css:8 */
+/* solo-status-messages.css:198, answers webform.element.message.info.css:8 */
 :where(.solo-page) .messages.messages--error {
   box-shadow: rgb(244, 67, 54, 0.3) 0 2px 8px 0;
 }
 
-/* solo-status-messages.css:203, answers webform.element.message.info.css:8 */
+/* solo-status-messages.css:202, answers webform.element.message.info.css:8 */
 :where(.solo-page) .messages.messages--warning {
   box-shadow: rgb(255, 205, 58, 0.3) 0 2px 8px 0;
 }
 
-/* solo-status-messages.css:207, answers webform.element.message.info.css:8 */
+/* solo-status-messages.css:206, answers webform.element.message.info.css:8 */
 :where(.solo-page) .messages.messages--status {
   box-shadow: rgb(76, 175, 80, 0.3) 0 2px 8px 0;
 }
 
-/* solo-status-messages.css:211, answers webform.element.message.info.css:8, yoast_seo.message.css:1, yoast_seo.message.css:8 */
+/* solo-status-messages.css:210, answers webform.element.message.info.css:8, yoast_seo.message.css:1, yoast_seo.message.css:8 */
 :where(.solo-page) .messages.messages--info {
   box-shadow: rgb(33, 150, 243, 0.3) 0 2px 8px 0;
 }

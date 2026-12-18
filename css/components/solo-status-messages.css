@@ -5,13 +5,12 @@
  */
 
 @layer solo.theme {
-  /* The messages block always prints Drupal's hidden placeholder
-   ([data-drupal-messages-fallback]), so the region is in every page. With no
-   message in it (also after Drupal.Message clears its messages and leaves an
-   empty .messages__wrapper), it takes no space; a .messages element, printed
-   by the server or added by Drupal.Message, shows it again. */
-  .solo-status-messages:not(:has(.messages)),
-  .solo-system-messages:not(:has(.messages)) {
+  /* The messages block always prints a Drupal wrapper (fallback, messages list
+   or BigPipe placeholder), so the region is in every page. It takes no space
+   while it holds only those wrappers and no .messages element. Any other
+   block placed in the region keeps it visible (#3648009). */
+  .solo-status-messages:not(:has(.messages, .solo-inner > :not([data-drupal-messages-fallback], [data-drupal-messages], [data-big-pipe-placeholder-id]))),
+  .solo-system-messages:not(:has(.messages, .solo-inner > :not([data-drupal-messages-fallback], [data-drupal-messages], [data-big-pipe-placeholder-id]))) {
     display: none;
   }
 

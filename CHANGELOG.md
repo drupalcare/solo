@@ -1,5 +1,11 @@
 # Solo changelog
 
+## Unreleased
+
+### Fixed
+
+- The System Messages region shows a block placed in it, such as a View, again. In 2.0.0 the region stayed hidden unless it held a Drupal message. [#3648009](https://www.drupal.org/project/solo/issues/3648009)
+
 ## 2.0.0 - 2026-12-10
 
 Changes since 1.0.39.

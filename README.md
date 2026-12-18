@@ -745,18 +745,17 @@ page:
   setting empty and no inline `<style>` is produced at all. This is the one
   place where a nonce would be the right fix.
 
-Two assets are attached through `html_head` rather than the Libraries API, so
-the [Content-Security-Policy module](https://www.drupal.org/project/csp) will
-not discover them automatically and your policy has to allow them explicitly:
+The Google Font style sheet is attached through `html_head` rather than the
+Libraries API, so the [Content-Security-Policy module](https://www.drupal.org/project/csp)
+will not discover it and your policy has to allow it explicitly:
 
 | Asset | When | Needs |
 | --- | --- | --- |
-| Generated `solo-js-dynamic.js`, as `<script src="…">` | *Dynamic JS* setting enabled | `script-src 'self'` |
 | Google Font style sheet `<link>` | *Import Google Font* setting used | `style-src` + `font-src` for `fonts.googleapis.com` / `fonts.gstatic.com` |
 
-The script tag is an external same-origin reference, not inline code; it is
-attached this way because the locale module rejects stream-wrapper URIs for
-library JS assets.
+The *CSS dynamic* and *JavaScript dynamic* files, `sites/*/files/solo/<theme>/custom.HASH.css`
+and `custom.HASH.js`, are ordinary same-origin library files: `style-src 'self'` and
+`script-src 'self'` cover them.
 
 
 ## Usage

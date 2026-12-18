@@ -555,7 +555,7 @@ A Solo 1 name above already points at the final name.
 | `solo/solo-cookies` | `solo/theme-cookies` | alias |
 | `solo/solo-cotton-candy-whispers` | `solo/scheme-cotton-candy-whispers` | alias |
 | `solo/solo-crimson-denim-night` | `solo/scheme-crimson-denim-night` | alias |
-| `solo/solo-css-dynamic` | `solo/theme-css-dynamic` | alias |
+| `solo/solo-css-dynamic` | `solo/REMOVED: Solo Utilities attaches the CSS dynamic file files/solo/<theme>/custom.HASH.css itself; delete this line` | report-only |
 | `solo/solo-debug` | `solo/debug-menu` | alias |
 | `solo/solo-deep-ocean-shadows` | `solo/scheme-deep-ocean-shadows` | alias |
 | `solo/solo-deep-sea-echo` | `solo/scheme-deep-sea-echo` | alias |

@@ -22,7 +22,7 @@ The 2.0.x branch is the development line and requires Drupal `^11.3 || ^12` and 
 By design, anyone who can edit Solo's theme settings can add code to every page of the site:
 
 - **CSS Injector** emits the CSS you enter as an inline `<style>` element.
-- **CSS Dynamic** and **JavaScript Dynamic** (under **Global Site Settings > Custom Code**) are saved with the settings or written to files in `sites/*/files/solo/`. With Dynamic JS enabled, Solo attaches the generated `solo-js-dynamic.js` as a same-origin `<script src>`.
+- **CSS dynamic** and **JavaScript dynamic** (under **Global site > Custom code**) are saved with the settings and written to one file each for the theme being edited: `sites/*/files/solo/<theme>/custom.HASH.css` and `custom.HASH.js`. The part after `custom.` changes when the code changes. Both files are libraries of Solo Utilities, aggregated like any other, so the script is same-origin.
 
 Grant access to the theme settings only to roles you would trust with full administrative access.
 

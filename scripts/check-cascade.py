@@ -26,8 +26,10 @@ after every theme stylesheet (ThemeLibraryRegistrar::GROUP, via hook_css_alter);
 the group and weights are read from that class, not copied here. Typed CSS is
 the site owner's own text, so P6 checks it by a twin: for every Solo, scheme and
 generated declaration, the same selector, property and importance typed by the
-owner must win (contract section 7, step 1). The inline box (inline.<hash>.css)
-loads after the typed file, so its twin must also beat the typed file's twin.
+owner must win (contract section 7, step 1). The inline box is a <style> in the
+head, before every stylesheet, as in 1.0.39 (owner 2026-12-18); P6d reports
+where it loses and does not fail. An older solo_utilities with inline.<hash>.css
+in stylesheets() is checked as before: its twin must beat the typed file's twin.
 Region selectors are classes (R1); P7 fails on an id or on a form above 0,2,0
 that is not in ABOVE_020.
 
@@ -43,6 +45,11 @@ sys.path.insert(0, HERE)
 import solo_libraries  # the full Solo library set: static yml plus the generated libraries
 import drupal_css_order  # core's load order: group, category, library attach order, file order
 CAT = {'base': -200, 'layout': -100, 'component': 0, 'state': 100, 'theme': 200}
+# Order key group for <style> tags in <head-placeholder>: before every stylesheet (html.html.twig:36-38).
+HEAD_GROUP = -1
+# Owner 2026-12-18, #3647798: the CSS injector prints in the head as in 1.0.39 ("yes as in v1"), so it loses
+# to later unlayered CSS of equal strength. Reported, not a failure; planning/solo-cascade-contract.md section 7.
+REPORT_ONLY_P6D = 'P6d inline box (head, report only) vs Solo'
 ADMIN_LIBS = {'admin-form-theme-settings', 'layout-node-edit', 'debug-menu'}
 ADMIN_FILES = ('css/theme/solo-ckeditor', 'css/debug/', 'css/components/solo-layout-builder.css')
 SCHEME_FILES = ('css/predefined/', 'css/theme/solo-scheme-')
@@ -248,10 +255,12 @@ def registrar_order(lane):
         return (num('GROUP'), num('SETTINGS_WEIGHT') + CAT['theme'], num('CUSTOM_WEIGHT') + CAT['theme'],
                 num('INLINE_WEIGHT') + CAT['theme'])
     body = need(r'function stylesheets\(.*?\n  \}\n', reglib, path, 'method stylesheets()', re.S).group(0)
-    pos = [need(r'\$assets->' + k + r'\b', body, path, '$assets->' + k + ' in stylesheets()').start()
-           for k in ('settingsCss', 'customCss', 'inlineCss')]
+    keys = ['settingsCss', 'customCss'] + (['inlineCss'] if re.search(r'\$assets->inlineCss\b', body) else [])
+    pos = [need(r'\$assets->' + k + r'\b', body, path, '$assets->' + k + ' in stylesheets()').start() for k in keys]
     rank = {p: i for i, p in enumerate(sorted(pos))}
-    return (num('GROUP'),) + tuple(CAT['theme'] + rank[p] for p in pos)
+    order = tuple(CAT['theme'] + rank[p] for p in pos)
+    # No inline file: the injector is a <style> in <head-placeholder>, before every stylesheet (as in 1.0.39).
+    return (num('GROUP'),) + order + ((None,) if len(order) == 2 else ())
 
 def region_selectors(lane):
     """(region, selector) pairs and color properties, read from ThemeCssBuilder.php (the source of truth)."""
@@ -285,7 +294,7 @@ def region_form_check(lane):
 
 LOCKED = ''  # set in main() from css-layers.json "locked_layer"
 
-def typed_check(name, targets, group, w, label='typed twin'):
+def typed_check(name, targets, group, w, label='typed twin', layered=False):
     """Typed CSS twin of each target (same selector, property, importance,
     unlayered, loaded at weight w of the generated group) must win: the owner's
     last word.
@@ -302,7 +311,7 @@ def typed_check(name, targets, group, w, label='typed twin'):
     for d in targets:
         if LOCKED and d.get('layer') == LOCKED:
             continue
-        t = dict(d, src='typed', layered=False, o=(group, w, 0, d['ln']), ord=None)
+        t = dict(d, src='typed', layered=layered, o=(group, w, 0, d['ln']), ord=None)
         rt, rd = rank_pair(t, d)
         if rt > rd: held += 1
         else: lost.append('%s | %s' % (label, ident(d)))
@@ -419,8 +428,9 @@ def main():
         typed_check('P6a typed CSS beats Solo theme CSS', [d for d in solo if d['src'] != 'scheme'], group, custom_w),
         typed_check('P6b typed CSS beats schemes', schemes, group, custom_w),
         typed_check('P6c typed CSS beats generated', gen, group, custom_w),
-        typed_check('P6d inline box beats typed file, Solo, schemes, generated',
-                    solo + gen + typed_file, group, inline_w, 'inline twin'),
+        (typed_check('P6d inline box beats typed file, Solo, schemes, generated',
+                     solo + gen + typed_file, group, inline_w, 'inline twin') if inline_w is not None else
+         typed_check(REPORT_ONLY_P6D, solo, HEAD_GROUP, 0, 'inline twin')),
         region_form_check(a.lane),
     ]
     print('sources: solo %d decls (admin excluded), generated %d, lane %s' % (
@@ -431,7 +441,7 @@ def main():
         print('%-42s held %6d  losing %5d  new %d' % (name, held, len(lost), len(new)))
         if a.list:
             for x in lost: print('    ' + x)
-        if new: status = 1
+        if new and name != REPORT_ONLY_P6D: status = 1
     gone = EXCEPTIONS - {x for _, _, l in checks for x in l}
     if gone: print('recorded exceptions no longer losing (remove them):', len(gone))
     return status

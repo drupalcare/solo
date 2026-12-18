@@ -167,6 +167,11 @@
       "css": [{ "path": "css/components/solo-menu-local-action.css", "category": "state" }]
     },
     {
+      "id": "theme-css-dynamic",
+      "was": "solo-css-dynamic",
+      "dependencies": ["solo/base-layers"]
+    },
+    {
       "id": "theme-js-dynamic",
       "was": "solo-js-dynamic",
       "dependencies": [

@@ -5,6 +5,11 @@
  * Filename:     solo-form-theme-settings.js
  * Website:      https://www.flashwebcenter.com
  * Developer:    Alaa Haddad https://www.alaahaddad.com.
+ *
+ * @param {Object} Drupal
+ *   The Drupal JavaScript API object.
+ * @param {Function} once
+ *   The core once() helper, so each element is processed once.
  */
 ((Drupal, once) => {
   // What core marks as a field that failed validation, in any admin theme.

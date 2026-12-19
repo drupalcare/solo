@@ -6,6 +6,9 @@
  * - Removed auto-run in debug mode (must be manually triggered)
  * - Added clearer console instructions
  * - Improved reporting
+ *
+ * @param {Object} Drupal
+ *   The Drupal JavaScript API object.
  */
 ((Drupal) => {
   Drupal.solo = Drupal.solo || {};

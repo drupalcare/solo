@@ -3,6 +3,11 @@
  * The color scheme picker: top tabs, one per category, and the selected scheme's
  * name in text. Selection itself is native radios and needs no script; without
  * this file every category shows, each with its heading.
+ *
+ * @param {Object} Drupal
+ *   The Drupal JavaScript API object.
+ * @param {Function} once
+ *   The core once() helper, so each element is processed once.
  */
 ((Drupal, once) => {
   /**

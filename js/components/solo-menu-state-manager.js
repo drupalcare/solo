@@ -4,6 +4,11 @@
  *
  * This module provides centralized state management and coordination
  * between different Solo menu components to prevent conflicts.
+ *
+ * @param {Object} Drupal
+ *   The Drupal JavaScript API object.
+ * @param {Object} drupalSettings
+ *   Settings passed from the server to the page.
  */
 ((Drupal, drupalSettings) => {
   // Initialize Solo namespace if not exists
@@ -51,6 +56,13 @@
 
     /**
      * Safe execution wrapper with error handling
+     *
+     * @param {Function} operation
+     *   The callback to run.
+     * @param {string} context
+     *   A label for the error log when the callback throws.
+     * @param {*} fallback
+     *   The value returned when the callback throws.
      */
     safeExecute(operation, context = 'Unknown', fallback = null) {
       try {
@@ -66,6 +78,11 @@
 
     /**
      * Safe selector builder with CSS.escape
+     *
+     * @param {string} id
+     *   The element ID to escape and turn into an ID selector.
+     * @param {string} additionalSelector
+     *   Selector text appended after the ID selector.
      */
     buildSafeSelector(id, additionalSelector = '') {
       if (!id) {
@@ -84,6 +101,11 @@
 
     /**
      * Register a component
+     *
+     * @param {string} componentName
+     *   The name of the component to register.
+     * @param {*} component
+     *   The component itself; not used by this method.
      */
     registerComponent(componentName, component) {
       this.activeComponents.add(componentName);
@@ -94,6 +116,9 @@
 
     /**
      * Unregister a component
+     *
+     * @param {string} componentName
+     *   The name of the component to remove, with its resize handler.
      */
     unregisterComponent(componentName) {
       this.activeComponents.delete(componentName);
@@ -190,6 +215,13 @@
     /**
      * Add resize handler with deduplication
      * Uses ResizeObserver if available, falls back to window resize events
+     *
+     * @param {string} componentName
+     *   The component the handler belongs to; one handler per name.
+     * @param {Function} handler
+     *   Called with the current width after a resize.
+     * @param {number} delay
+     *   Debounce delay in milliseconds for the window resize fallback.
      */
     addResizeHandler(componentName, handler, delay = 250) {
       this.resizeHandlers.set(componentName, { handler, delay });
@@ -238,6 +270,15 @@
     /**
      * Set ARIA attribute with conflict resolution
      * Uses WeakMap for automatic cleanup when elements are removed from DOM
+     *
+     * @param {HTMLElement} element
+     *   The element to update.
+     * @param {string} attribute
+     *   The ARIA attribute name.
+     * @param {string} value
+     *   The attribute value to set.
+     * @param {string} componentName
+     *   The component making the change; decides priority.
      */
     setAriaAttribute(element, attribute, value, componentName) {
       if (!element || !(element instanceof HTMLElement)) {
@@ -289,6 +330,13 @@
 
     /**
      * Simplified ARIA expanded helper
+     *
+     * @param {HTMLElement} element
+     *   The element to update.
+     * @param {boolean} isExpanded
+     *   Whether aria-expanded is set to true.
+     * @param {string} componentName
+     *   The component making the change.
      */
     setExpanded(element, isExpanded, componentName = 'unknown') {
       this.setAriaAttribute(
@@ -301,6 +349,13 @@
 
     /**
      * Simplified ARIA hidden helper
+     *
+     * @param {HTMLElement} element
+     *   The element to update.
+     * @param {boolean} isHidden
+     *   Whether aria-hidden is set to true.
+     * @param {string} componentName
+     *   The component making the change.
      */
     setHidden(element, isHidden, componentName = 'unknown') {
       this.setAriaAttribute(
@@ -314,6 +369,13 @@
     /**
      * Set tabindex with conflict resolution
      * Uses WeakMap for automatic cleanup
+     *
+     * @param {HTMLElement} element
+     *   The element to update.
+     * @param {string} value
+     *   The tabindex value, such as '0' or '-1'.
+     * @param {string} componentName
+     *   The component making the change; decides priority.
      */
     setTabindex(element, value, componentName) {
       if (!element || !(element instanceof HTMLElement)) {
@@ -371,6 +433,13 @@
 
     /**
      * Unified menu tabindex helper
+     *
+     * @param {HTMLElement} container
+     *   The menu list whose direct item links and buttons are updated.
+     * @param {boolean} isOpen
+     *   Whether the items become focusable.
+     * @param {string} componentName
+     *   The component making the change.
      */
     updateMenuTabindex(container, isOpen, componentName = 'unknown') {
       if (!container) return;
@@ -385,6 +454,11 @@
 
     /**
      * Unified hide submenu helper
+     *
+     * @param {HTMLElement} subMenu
+     *   The submenu to slide up and hide.
+     * @param {string} componentName
+     *   The component making the change.
      */
     hideSubmenu(subMenu, componentName = 'unknown') {
       if (!subMenu) return;
@@ -404,6 +478,15 @@
 
     /**
      * Notify components of ARIA changes
+     *
+     * @param {HTMLElement} element
+     *   The element the events are dispatched on.
+     * @param {string} attribute
+     *   The ARIA attribute that changed.
+     * @param {string} value
+     *   The new attribute value.
+     * @param {string} changedBy
+     *   The component that made the change.
      */
     notifyAriaChange(element, attribute, value, changedBy) {
       // Dispatch custom event for other components to listen to.
@@ -421,6 +504,9 @@
 
     /**
      * Get consistent menu state
+     *
+     * @param {HTMLElement} menuElement
+     *   The menu whose open state is read and made consistent.
      */
     getMenuState(menuElement) {
       const isOpen = menuElement.classList.contains('solo-is-open');
@@ -474,6 +560,13 @@
 
     /**
      * Coordinate menu operations
+     *
+     * @param {string} operation
+     *   The operation to run: 'open', 'close' or 'toggle'.
+     * @param {HTMLElement} menuElement
+     *   The menu the operation applies to.
+     * @param {string} componentName
+     *   The component requesting the operation.
      */
     coordinateMenuOperation(operation, menuElement, componentName) {
       if (

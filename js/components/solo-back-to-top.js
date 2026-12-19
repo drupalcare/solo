@@ -4,6 +4,11 @@
  * Drupal 11: Drupal.behaviors, once(), no jQuery. Toggles aria-hidden for a11y.
  *
  * @see partials/back-to-top.html.twig
+ *
+ * @param {Object} Drupal
+ *   The Drupal JavaScript API object.
+ * @param {Function} once
+ *   The core once() helper, so each element is processed once.
  */
 (function (Drupal, once) {
   function run(button) {

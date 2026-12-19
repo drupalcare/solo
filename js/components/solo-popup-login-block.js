@@ -1,7 +1,10 @@
 /**
- * @param Drupal
- * @param drupalSettings
- * @param once
+ * @param {Object} Drupal
+ *   The Drupal JavaScript API object.
+ * @param {Object} drupalSettings
+ *   Settings passed from the server to the page.
+ * @param {Function} once
+ *   The core once() helper, so each element is processed once.
  * @file
  * Solo Popup Login Block functionality.
  *
@@ -167,7 +170,8 @@
 
   /**
    * Handle clicks on login popup triggers.
-   * @param event
+   * @param {Event} event
+   *   The click event on a login trigger.
    */
   Drupal.solo.handleLoginTriggerClick = function (event) {
     event.preventDefault();
@@ -180,7 +184,8 @@
 
   /**
    * Enable keyboard activation (Enter/Space) for non-button triggers.
-   * @param event
+   * @param {KeyboardEvent} event
+   *   The keydown event on a login trigger.
    */
   Drupal.solo.handleLoginTriggerKeydown = function (event) {
     const isSpace = event.key === ' ' || event.key === 'Spacebar';
@@ -193,8 +198,10 @@
 
   /**
    * Popup Login handler class.
-   * @param loginBlock
-   * @param context
+   * @param {HTMLElement} loginBlock
+   *   The popup login block element.
+   * @param {Document|HTMLElement} context
+   *   The context the behavior was attached to.
    */
   Drupal.solo.PopupLogin = function (loginBlock, context) {
     this.loginBlock = loginBlock;
@@ -384,7 +391,8 @@
 
   /**
    * Announce to screen readers.
-   * @param message
+   * @param {string} message
+   *   The text to place in the live region.
    */
   Drupal.solo.PopupLogin.prototype.announce = function (message) {
     if (this.liveRegion) {
@@ -644,7 +652,8 @@
 
   /**
    * Close the login popup.
-   * @param announce
+   * @param {boolean} announce
+   *   Whether to announce the close to screen readers.
    */
   Drupal.solo.PopupLogin.prototype.close = function (announce = true) {
     if (!this.isOpen && !this.loginBlock.classList.contains('solo-is-open'))
@@ -763,7 +772,8 @@
   /**
    * Update ARIA attributes.
    * Note: aria-hidden on dialog is now managed separately to avoid focus conflicts.
-   * @param isOpen
+   * @param {boolean} isOpen
+   *   Whether the popup is open.
    */
   Drupal.solo.PopupLogin.prototype.updateAriaAttributes = function (isOpen) {
     // Keep all triggers in sync.
@@ -787,7 +797,8 @@
 
   /**
    * Set tabindex on elements within the dialog.
-   * @param isOpen
+   * @param {boolean} isOpen
+   *   Whether the dialog elements become focusable.
    */
   Drupal.solo.PopupLogin.prototype.setElementsTabindex = function (isOpen) {
     const elements = this.loginBlock.querySelectorAll(

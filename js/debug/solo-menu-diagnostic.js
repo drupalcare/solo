@@ -10,6 +10,11 @@
  * 2. User runs: generateSoloReport() in console
  * 3. Report is copied to clipboard automatically
  * 4. User sends report to developer
+ *
+ * @param {Object} Drupal
+ *   The Drupal JavaScript API object.
+ * @param {Object} drupalSettings
+ *   Settings passed from the server to the page.
  */
 
 ((Drupal, drupalSettings) => {
@@ -162,6 +167,9 @@
 
     /**
      * Find menu button from click target
+     *
+     * @param {HTMLElement} target
+     *   The element that was clicked.
      */
     findMenuButton(target) {
       // Direct button

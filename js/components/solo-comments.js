@@ -1,6 +1,8 @@
 /**
- * @param Drupal
- * @param once
+ * @param {Object} Drupal
+ *   The Drupal JavaScript API object.
+ * @param {Function} once
+ *   The core once() helper, so each element is processed once.
  * @file
  * Comment replies toggle behavior.
  */

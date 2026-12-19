@@ -7,6 +7,9 @@
  * - Added component detection cache
  * - Removed unnecessary validation interval
  * - Added verbosity control
+ *
+ * @param {Object} Drupal
+ *   The Drupal JavaScript API object.
  */
 ((Drupal) => {
   if (!drupalSettings?.solo?.debug) {
@@ -33,6 +36,9 @@
 
     /**
      * Detect component from stack trace with caching
+     *
+     * @param {HTMLElement|null} element
+     *   The element to look up in the cache; null skips the cache.
      */
     detectComponent(element = null) {
       // Try cache first if element provided
@@ -71,6 +77,15 @@
 
     /**
      * Log state changes with verbosity control
+     *
+     * @param {string} component
+     *   The component that made the change; detected when missing.
+     * @param {string} action
+     *   A short name for the change.
+     * @param {HTMLElement} element
+     *   The element that changed.
+     * @param {Object} details
+     *   Extra data about the change, logged as is.
      */
     logStateChange(component, action, element, details) {
       if (!component || component === 'unknown' || component === 'default') {

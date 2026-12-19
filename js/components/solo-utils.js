@@ -1,7 +1,10 @@
 /**
- * @param Drupal
- * @param drupalSettings
- * @param once
+ * @param {Object} Drupal
+ *   The Drupal JavaScript API object.
+ * @param {Object} drupalSettings
+ *   Settings passed from the server to the page.
+ * @param {Function} once
+ *   The core once() helper, so each element is processed once.
  * @file
  * Contains utility functions for Solo module.
  *
@@ -19,7 +22,8 @@
 
   /**
    * Safely escapes CSS selectors with IE11 fallback
-   * @param str
+   * @param {string} str
+   *   The value to escape for use in a selector.
    */
   Drupal.solo.escapeSelector = (str) => {
     if (!str) return '';
@@ -83,7 +87,8 @@
 
   /**
    * Observes DOM mutations and cleans up orphaned event listeners
-   * @param handlerMap
+   * @param {WeakMap} handlerMap
+   *   Maps each toggler button to its click handler.
    */
   Drupal.solo.setupListenerCleanup = (handlerMap) => {
     if (!handlerMap || typeof MutationObserver === 'undefined') return null;
@@ -116,8 +121,10 @@
 
   /**
    * Sets inert state with fallback for Safari < 15.5
-   * @param element
-   * @param value
+   * @param {HTMLElement} element
+   *   The element to make inert or active.
+   * @param {boolean} value
+   *   Whether the element becomes inert.
    */
   Drupal.solo.setInert = (element, value) => {
     if (!element || !(element instanceof HTMLElement)) return;

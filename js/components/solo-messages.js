@@ -11,6 +11,13 @@
  *
  * @requires core/drupal
  * @requires core/once
+ *
+ * @param {Object} Drupal
+ *   The Drupal JavaScript API object.
+ * @param {Object} drupalSettings
+ *   Settings passed from the server to the page.
+ * @param {Function} once
+ *   The core once() helper, so each element is processed once.
  */
 
 (function (Drupal, drupalSettings, once) {

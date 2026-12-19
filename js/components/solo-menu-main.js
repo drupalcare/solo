@@ -5,6 +5,13 @@
  * Filename:     solo-menu-main.js
  * Website:      https://www.flashwebcenter.com
  * Developer:    Alaa Haddad https://www.alaahaddad.com.
+ *
+ * @param {Object} Drupal
+ *   The Drupal JavaScript API object.
+ * @param {Object} drupalSettings
+ *   Settings passed from the server to the page.
+ * @param {Function} once
+ *   The core once() helper, so each element is processed once.
  */
 ((Drupal, drupalSettings, once) => {
   // Component name for state manager

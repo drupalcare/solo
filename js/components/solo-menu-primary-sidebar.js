@@ -1,7 +1,10 @@
 /**
- * @param Drupal
- * @param drupalSettings
- * @param once
+ * @param {Object} Drupal
+ *   The Drupal JavaScript API object.
+ * @param {Object} drupalSettings
+ *   Settings passed from the server to the page.
+ * @param {Function} once
+ *   The core once() helper, so each element is processed once.
  * @file
  * Solo Menu Side - Refactored with State Manager
  *

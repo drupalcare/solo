@@ -16,13 +16,13 @@ require_once __DIR__ . '/SoloHookHarnessTrait.php';
  * Records Solo's html, page and small preprocess output (conversion rule 1, 5).
  *
  * WHY THIS EXISTS
- * These cases recorded what Solo 1's SoloThemePreprocessHooks produced. Solo 2's
- * class of that name is an empty tombstone; the work is done by Solo Utilities'
- * PreprocessHooks and the feature classes it calls. Each case runs the 1.x
- * input through them (settings keyed by their 2.0 dotted path, SoloHookHarnessTrait)
- * and keeps the 1.x answer, or states why the 2.0 answer differs.
- * Settings an install file now ships are read from that file when unset
- * (BoundThemeSettings::get()), so "nothing configured" is "the shipped
+ * These cases recorded what Solo 1's SoloThemePreprocessHooks produced. Solo
+ * 2's class of that name is an empty tombstone; the work is done by Solo
+ * Utilities' PreprocessHooks and the feature classes it calls. Each case runs
+ * the 1.x input through them (settings keyed by their 2.0 dotted path,
+ * SoloHookHarnessTrait) and keeps the 1.x answer, or states why the 2.0 answer
+ * differs. Settings an install file now ships are read from that file when
+ * unset (BoundThemeSettings::get()), so "nothing configured" is "the shipped
  * defaults" in 2.0.
  *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
@@ -152,7 +152,7 @@ class HookClassesCharacterizationTest extends SoloCharacterizationBase {
   }
 
   /**
-   * Google font: only a valid absolute URL becomes a link tag; CSS injector raw.
+   * Google font: only a valid absolute URL becomes a link; CSS injector raw.
    */
   public function testHtmlHeadAttachments(): void {
     $this->routeName = 'x';

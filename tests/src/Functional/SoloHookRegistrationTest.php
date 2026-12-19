@@ -59,7 +59,7 @@ class SoloHookRegistrationTest extends BrowserTestBase {
   ];
 
   /**
-   * Hooks Solo Utilities preprocesses for Solo that core always builds, so they always exist.
+   * Preprocess hooks Solo Utilities runs for Solo that core always builds.
    */
   private const EXPECTED_PREPROCESS = [
     'html' => 'solo_utilities_preprocess_html',

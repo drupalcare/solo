@@ -149,7 +149,8 @@ class SettingsCallbacksCharacterizationTest extends SoloCharacterizationBase {
     $this->assertStringContainsString('custom property name', $bare[$field]);
     $junk = $this->validate(['social_icons' => ['color' => 'red;background:url(x)']]);
     // CHANGED ON PURPOSE: American spelling; solo_utilities CHANGELOG:
-    // "comments use American English" (the 1.x message used the British spelling).
+    // "comments use American English" (the 1.x message used the British
+    // spelling).
     $this->assertStringContainsString('not a color this setting accepts', $junk[$field]);
     // Blank (whitespace) is allowed.
     $this->assertSame([], $this->validate(['social_icons' => ['color' => '   ']]));

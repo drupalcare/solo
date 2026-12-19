@@ -69,7 +69,6 @@ class AttachedLibrariesExistTest extends TestCase {
    * Every 'solo/<name>' Solo's code attaches must be declared as a library.
    */
   public function testEveryAttachedLibraryIsDeclared(): void {
-    $theme = $this->themePath();
     $declared = $this->libraries();
     $this->assertGreaterThan(100, count($declared), 'Suspiciously few libraries - the builder is wrong, not the theme.');
 

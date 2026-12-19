@@ -65,9 +65,9 @@ class SoloThemeSettingsFormTest extends BrowserTestBase {
     $this->assertSession()->statusCodeEquals(200);
 
     // Solo Utilities builds the overwhelming majority of this form: hundreds
-    // of named fields with it, barely a dozen without. A count is a far better guard
-    // than any single field name, because the failure being caught is "the
-    // hook stopped running and the page still returned 200".
+    // of named fields with it, barely a dozen without. A count is a far better
+    // guard than any single field name, because the failure being caught is
+    // "the hook stopped running and the page still returned 200".
     //
     // Deliberately NOT asserting a core field such as default_logo: core gates
     // its logo and favicon sections on the File module

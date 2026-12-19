@@ -37,10 +37,11 @@ require_once __DIR__ . '/SoloCharacterizationBase.php';
  * WHY THIS EXISTS
  * Solo 1 had procedural helpers for these (_get_node_width_class,
  * _add_node_breadcrumb and friends, _add_node_suggestions and friends). In
- * Solo 2 the same behavior lives in Solo Utilities: LayoutResolver::widthClass(),
- * Breadcrumb::preprocess() and Suggestions::page(). Each case runs the 1.x
- * scenario against that class. A case whose 2.0 answer differs on purpose
- * says why in a comment above its expected value.
+ * Solo 2 the same behavior lives in Solo Utilities:
+ * LayoutResolver::widthClass(), Breadcrumb::preprocess() and
+ * Suggestions::page(). Each case runs the 1.x scenario against that class. A
+ * case whose 2.0 answer differs on purpose says why in a comment above its
+ * expected value.
  *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  *
@@ -396,8 +397,9 @@ class NodeWidthBreadcrumbSuggestionsCharacterizationTest extends SoloCharacteriz
   /**
    * A canonical route with no node parameter adds nothing.
    *
-   * CHANGED ON PURPOSE: 1.x was a fatal Error here. RequestContext::routeEntity()
-   * says an unconverted parameter "was a fatal error in 1.x" and now gives NULL.
+   * CHANGED ON PURPOSE: 1.x was a fatal Error here.
+   * RequestContext::routeEntity() says an unconverted parameter "was a fatal
+   * error in 1.x" and now gives NULL.
    */
   public function testNodeSuggestionWithoutNodeIsFatal(): void {
     $this->assertSame([], $this->suggest($this->routeMatch('entity.node.canonical', 'node', NULL), []));

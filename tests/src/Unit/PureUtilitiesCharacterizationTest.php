@@ -31,12 +31,13 @@ require_once __DIR__ . '/SoloCharacterizationBase.php';
 /**
  * Records what Solo's pure helpers returned in 1.x, against the 2.0 classes.
  *
- * Each case ran against a procedural helper in Solo 1 (_solo_sanitize_hex_for_css,
- * _solo_minify_inline_css, _solo_ensure_class_array, _solo_hex_to_rgb,
- * _get_which_main_col, _create_region_layout_radio_two, _set_site_name,
- * _set_logo_alt, _process_system_menu_block, _process_system_branding_block).
- * Solo 2 holds that logic in Solo Utilities classes. A case whose 2.0 answer
- * differs on purpose carries a `//` comment quoting the reason.
+ * Each case ran against a procedural helper in Solo 1
+ * (_solo_sanitize_hex_for_css, _solo_minify_inline_css,
+ * _solo_ensure_class_array, _solo_hex_to_rgb, _get_which_main_col,
+ * _create_region_layout_radio_two, _set_site_name, _set_logo_alt,
+ * _process_system_menu_block, _process_system_branding_block). Solo 2 holds
+ * that logic in Solo Utilities classes. A case whose 2.0 answer differs on
+ * purpose carries a `//` comment quoting the reason.
  *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  *
@@ -77,7 +78,8 @@ class PureUtilitiesCharacterizationTest extends SoloCharacterizationBase {
       'surrounding whitespace trimmed' => ["  #aabbcc\n", '#aabbcc'],
       'NULL' => [NULL, ''],
       'empty string' => ['', ''],
-      // CHANGED ON PURPOSE: CssValueValidator::hexColor() docblock: "A hex color of 3, 4, 6 or 8 digits.".
+      // CHANGED ON PURPOSE: CssValueValidator::hexColor() docblock: "A hex
+      // color of 3, 4, 6 or 8 digits.".
       'three digits accepted in 2.0' => ['#abc', '#abc'],
       // CHANGED ON PURPOSE: same docblock, 8 digits are accepted.
       'eight digits accepted in 2.0' => ['#aabbccdd', '#aabbccdd'],

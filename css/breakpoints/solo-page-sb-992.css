@@ -70,32 +70,27 @@
     margin-inline: 0;
   }
 
-  :where(.solo-header.name-l-18) .solo-branding__site-name-link,
-  :where(.solo-page.title-l-18) .solo-page-title__text {
+  :where(.solo-header.name-l-18) .solo-branding__site-name-link {
     font-size: var(--solo-px18);
     line-height: var(--solo-px22);
   }
 
-  :where(.solo-header.name-l-24) .solo-branding__site-name-link,
-  :where(.solo-page.title-l-24) .solo-page-title__text {
+  :where(.solo-header.name-l-24) .solo-branding__site-name-link {
     font-size: var(--solo-px24);
     line-height: calc(2 * var(--solo-px14));
   }
 
-  :where(.solo-header.name-l-36) .solo-branding__site-name-link,
-  :where(.solo-page.title-l-36) .solo-page-title__text {
+  :where(.solo-header.name-l-36) .solo-branding__site-name-link {
     font-size: var(--solo-px36);
     line-height: calc(2 * var(--solo-px22));
   }
 
-  :where(.solo-header.name-l-48) .solo-branding__site-name-link,
-  :where(.solo-page.title-l-48) .solo-page-title__text {
+  :where(.solo-header.name-l-48) .solo-branding__site-name-link {
     font-size: calc(2 * var(--solo-px24));
     line-height: calc(2 * var(--solo-px28));
   }
 
-  :where(.solo-header.name-l-64) .solo-branding__site-name-link,
-  :where(.solo-page.title-l-64) .solo-page-title__text {
+  :where(.solo-header.name-l-64) .solo-branding__site-name-link {
     font-size: calc(2 * var(--solo-px32));
     line-height: calc(2 * var(--solo-px38));
   }
@@ -301,32 +296,27 @@
     justify-content: center;
   }
 
-  :where(.solo-header.name-s-18) .solo-branding__site-name-link,
-  :where(.solo-page.title-s-18) .solo-page-title__text {
+  :where(.solo-header.name-s-18) .solo-branding__site-name-link {
     font-size: var(--solo-px18);
     line-height: var(--solo-px22);
   }
 
-  :where(.solo-header.name-s-24) .solo-branding__site-name-link,
-  :where(.solo-page.title-s-24) .solo-page-title__text {
+  :where(.solo-header.name-s-24) .solo-branding__site-name-link {
     font-size: var(--solo-px24);
     line-height: calc(2 * var(--solo-px14));
   }
 
-  :where(.solo-header.name-s-36) .solo-branding__site-name-link,
-  :where(.solo-page.title-s-36) .solo-page-title__text {
+  :where(.solo-header.name-s-36) .solo-branding__site-name-link {
     font-size: var(--solo-px36);
     line-height: calc(2 * var(--solo-px22));
   }
 
-  :where(.solo-header.name-s-48) .solo-branding__site-name-link,
-  :where(.solo-page.title-s-48) .solo-page-title__text {
+  :where(.solo-header.name-s-48) .solo-branding__site-name-link {
     font-size: calc(2 * var(--solo-px24));
     line-height: calc(2 * var(--solo-px28));
   }
 
-  :where(.solo-header.name-s-64) .solo-branding__site-name-link,
-  :where(.solo-page.title-s-64) .solo-page-title__text {
+  :where(.solo-header.name-s-64) .solo-branding__site-name-link {
     font-size: calc(2 * var(--solo-px32));
     line-height: calc(2 * var(--solo-px38));
   }
@@ -437,5 +427,61 @@
     :where(.solo-header__inner.header-sitename-center-small .solo-branding) .site-slogan,
     :where(.solo-header__inner.header-sitename-center-small .solo-branding) .solo-branding__second {
     text-align: center;
+  }
+}
+
+/* Page title size settings, unlayered on purpose (#3648164): the page title is an h1 and the unlayered
+   :where(.solo-page) h1 sizes in solo-host-overrides.css beat any layer. Class specificity wins, as in 1.x. */
+@media (min-width: 62rem) {
+  :where(.solo-page.title-l-18) .solo-page-title__text {
+    font-size: var(--solo-px18);
+    line-height: var(--solo-px22);
+  }
+
+  :where(.solo-page.title-l-24) .solo-page-title__text {
+    font-size: var(--solo-px24);
+    line-height: calc(2 * var(--solo-px14));
+  }
+
+  :where(.solo-page.title-l-36) .solo-page-title__text {
+    font-size: var(--solo-px36);
+    line-height: calc(2 * var(--solo-px22));
+  }
+
+  :where(.solo-page.title-l-48) .solo-page-title__text {
+    font-size: calc(2 * var(--solo-px24));
+    line-height: calc(2 * var(--solo-px28));
+  }
+
+  :where(.solo-page.title-l-64) .solo-page-title__text {
+    font-size: calc(2 * var(--solo-px32));
+    line-height: calc(2 * var(--solo-px38));
+  }
+}
+
+@media (max-width: 61.99875rem) {
+  :where(.solo-page.title-s-18) .solo-page-title__text {
+    font-size: var(--solo-px18);
+    line-height: var(--solo-px22);
+  }
+
+  :where(.solo-page.title-s-24) .solo-page-title__text {
+    font-size: var(--solo-px24);
+    line-height: calc(2 * var(--solo-px14));
+  }
+
+  :where(.solo-page.title-s-36) .solo-page-title__text {
+    font-size: var(--solo-px36);
+    line-height: calc(2 * var(--solo-px22));
+  }
+
+  :where(.solo-page.title-s-48) .solo-page-title__text {
+    font-size: calc(2 * var(--solo-px24));
+    line-height: calc(2 * var(--solo-px28));
+  }
+
+  :where(.solo-page.title-s-64) .solo-page-title__text {
+    font-size: calc(2 * var(--solo-px32));
+    line-height: calc(2 * var(--solo-px38));
   }
 }

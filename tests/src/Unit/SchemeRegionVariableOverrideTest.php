@@ -11,9 +11,9 @@ use PHPUnit\Framework\TestCase;
  * Tests that a color scheme cannot cut a region's own color off its content.
  *
  * In Solo 1 a region's color settings were inline custom properties on the
- * region wrapper (style="--r-border:#hex"). Schemes then pinned --r-border on every
- * descendant ("<container> *"), which beat the inherited inline value, so a
- * region's "borders" setting colored only the wrapper (#3629228). The fix was
+ * region wrapper (style="--r-border:#hex"). Schemes then pinned --r-border on
+ * every descendant ("<container> *"), which beat the inherited inline value, so
+ * a region's "borders" setting colored only the wrapper (#3629228). The fix was
  * a guard on each descendant rule: :where(:not([style*="--r-border:"] *)).
  *
  * Solo 2 prints no inline style. Solo Utilities writes each region's colors as

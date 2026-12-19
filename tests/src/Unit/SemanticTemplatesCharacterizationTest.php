@@ -13,8 +13,9 @@ use PHPUnit\Framework\TestCase;
  * Two kinds of assertion: the hooks every class, id and attribute that must
  * stay (so a fix cannot drop a feature or a sub-theme's selector), and the
  * ARIA defects fixed on 2.0.x-dev (SS-D1 to SS-D4), plus the D12 template
- * sync. SS-D1 (landmark elements) and the breadcrumb ol were held in batch 2 and applied in 2.0.x as a new major;
- * the upgrade notes carry the sub-theme impact.
+ * sync. SS-D1 (landmark elements) and the breadcrumb ol were held in batch 2
+ * and applied in 2.0.x as a new major; the upgrade notes carry the sub-theme
+ * impact.
  *
  * Source-level on purpose: the templates need Twig and Drupal filters to
  * render, and what is guarded is which attributes the source emits.
@@ -117,10 +118,11 @@ class SemanticTemplatesCharacterizationTest extends TestCase {
   public function testBreadcrumbIsOrderedList(): void {
     $tpl = $this->tpl('templates/navigation/breadcrumb.html.twig');
     // CHANGED ON PURPOSE: breadcrumb-menu is solo-breadcrumb__menu and
-    // solo__bc-scroll is solo-page--breadcrumb-scroll (docs/CLASS-MIGRATION.md).
-    // The :where(ol) and :where(.solo-page--breadcrumb-scroll) forms keep the
-    // ol rule at the specificity of the ul rule: the CSS follows core's
-    // Stylelint rules (CHANGELOG, CSS lint entry; weak citation).
+    // solo__bc-scroll is solo-page--breadcrumb-scroll
+    // (docs/CLASS-MIGRATION.md). The :where(ol) and
+    // :where(.solo-page--breadcrumb-scroll) forms keep the ol rule at the
+    // specificity of the ul rule: the CSS follows core's Stylelint rules
+    // (CHANGELOG, CSS lint entry; weak citation).
     $this->assertStringContainsString('<ol class="solo-ul solo-medium solo-breadcrumb__menu">', $tpl);
     $this->assertStringNotContainsString('<ul', $tpl);
     // Leading indentation is dropped first: the rules sit inside an @layer
@@ -137,8 +139,9 @@ class SemanticTemplatesCharacterizationTest extends TestCase {
    */
   public function testLandmarkElements(): void {
     $src = $this->tpl('partials/_main-regions.html.twig');
-    // CHANGED ON PURPOSE: the ids carry the solo- prefix (docs/CLASS-MIGRATION.md:
-    // sidebar-box-main, sidebar-box-first and sidebar-box-second).
+    // CHANGED ON PURPOSE: the ids carry the solo- prefix
+    // (docs/CLASS-MIGRATION.md: sidebar-box-main, sidebar-box-first and
+    // sidebar-box-second).
     $this->assertStringContainsString('<main id="solo-sidebar-box-main" class="{{ content_outer_classes }}">', $src);
     $this->assertStringContainsString('<aside id="solo-sidebar-box-first" class="{{ sidebar_first_outer_classes }}" aria-label="{{ \'Sidebar First\'|t }}">', $src);
     $this->assertStringContainsString('<aside id="solo-sidebar-box-second" class="{{ sidebar_second_outer_classes }}" aria-label="{{ \'Sidebar Second\'|t }}">', $src);

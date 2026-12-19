@@ -5,6 +5,7 @@
 ### Fixed
 
 - The System Messages region shows a block placed in it, such as a View, again. In 2.0.0 the region stayed hidden unless it held a Drupal message. [#3648009](https://www.drupal.org/project/solo/issues/3648009)
+- The page title follows its font size settings for small and large screens and its Google font again, and its default size is back to 64px on large screens. In 2.0.0 every page title was 36px in the heading font. [#3648164](https://www.drupal.org/project/solo/issues/3648164)
 
 ## 2.0.0 - 2026-12-10
 

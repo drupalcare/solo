@@ -45,7 +45,7 @@
 <nav {{ attributes.addClass(classes).setAttribute('aria-labelledby', heading_id).setAttribute('role', 'navigation') }}>
   {# Label. If not displayed, we still provide it for screen readers. #}
   {% if solo_block_title_visibility_enabled %}
-    {% include '@solo/templates/block/block-title.html.twig' %}
+    {{ include('@solo/templates/block/block-title.html.twig') }}
   {% else %}
     {# Label. If not displayed, we still provide it for screen readers. #}
     {% if not configuration.label_display %}

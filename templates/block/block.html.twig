@@ -37,7 +37,7 @@
 <section{{ attributes.addClass(classes) }}>
   {% if solo_block_title_visibility_enabled %}
     {# Use new conditional logic with visibility control. #}
-    {% include '@solo/templates/block/block-title.html.twig' %}
+    {{ include('@solo/templates/block/block-title.html.twig') }}
   {% else %}
     {# Use fallback title output for sites not using visibility setting. #}
     {{ title_prefix }}

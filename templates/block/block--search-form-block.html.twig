@@ -28,7 +28,7 @@
 #}
 
 {% if solo_block_title_visibility_enabled %}
-  {% include '@solo/templates/block/block-title.html.twig' %}
+  {{ include('@solo/templates/block/block-title.html.twig') }}
 {% else %}
   {{ title_prefix }}
   {% if label %}

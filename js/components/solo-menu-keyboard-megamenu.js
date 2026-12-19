@@ -46,6 +46,9 @@
           event.stopPropagation();
           this.navigateColumns(position, columns, -1);
           break;
+        default:
+          // Every other key keeps its browser behavior.
+          break;
       }
     }
 

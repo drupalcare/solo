@@ -218,9 +218,9 @@
             this.updateScreenSize();
 
             // Call all registered handlers
-            this.resizeHandlers.forEach(({ handler }) => {
+            this.resizeHandlers.forEach(({ handler: registeredHandler }) => {
               try {
-                handler(this.screenSize);
+                registeredHandler(this.screenSize);
               } catch (error) {
                 console.error('Solo Menu: Error in resize handler', error);
               }

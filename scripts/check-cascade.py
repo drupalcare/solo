@@ -74,9 +74,9 @@ EXCEPTION_TEMPLATES = {
 EXCEPTIONS = {
     # The control border base rule (0,3,0) outranks the scheme rule (0,2,0). Both
     # files are unlayered; the base rule moved to solo-host-overrides.css in 2.0.
-    'css/theme/solo-scheme-control-border.css:19 .solo-page .solo-check {border-color} | css/base/solo-host-overrides.css:147 .solo-page .solo-check:not(.selectify-checkbox) {border-color}',
-    'css/theme/solo-scheme-control-border.css:19 .solo-page .solo-radio {border-color} | css/base/solo-host-overrides.css:147 .solo-page .solo-radio:not(.selectify-radio) {border-color}',
-    'css/theme/solo-scheme-control-border.css:19 .solo-page .solo-select {border-color} | css/base/solo-host-overrides.css:147 .solo-page .solo-select:not(.selectify-select) {border-color}',
+    'css/theme/solo-scheme-control-border.css:19 .solo-page .solo-check {border-color} | css/base/solo-host-overrides.css:912 .solo-page .solo-check:not(.selectify-checkbox) {border-color}',
+    'css/theme/solo-scheme-control-border.css:19 .solo-page .solo-radio {border-color} | css/base/solo-host-overrides.css:912 .solo-page .solo-radio:not(.selectify-radio) {border-color}',
+    'css/theme/solo-scheme-control-border.css:19 .solo-page .solo-select {border-color} | css/base/solo-host-overrides.css:912 .solo-page .solo-select:not(.selectify-select) {border-color}',
 }
 
 # ---------------------------------------------------------------- parser

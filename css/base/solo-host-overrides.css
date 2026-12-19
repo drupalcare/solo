@@ -15,7 +15,10 @@
  * the file scoped. Rules for html, body and :root stay in their layer.
  *
  * It wins by source order, as before: this file loads right after
- * solo-global.css, after module CSS. Remove a rule only after the rival is
+ * solo-global.css, after module CSS. Inside this file the order follows 1.x: the
+ * w3.css section comes first, because w3.css loaded before every Solo file
+ * (weight -202), so Solo's own rules after it win at equal specificity, as
+ * they did in 1.x (headings in rem that shrink on small screens). Remove a rule only after the rival is
  * proven not to load on a Solo page; then the rule can go back into its layer.
  *
  * Rival groups (admin-only stylesheets were not counted):
@@ -43,6 +46,768 @@
  *   solo-sidebar-button-open -> solo-menu-primary-sidebar__open
  *   solo-table-wrapper -> solo-table__wrapper
  */
+
+/* ==== from css/w3-css/w3.css ==== */
+
+/* w3.css:51, answers blazy.flybox.css:24, blazy.flybox.css:76, w3-modern.css:92 */
+:where(.solo-page) audio:not([controls]) {
+  display: none;
+  height: 0;
+}
+
+/* w3.css:65, answers paragraphs-bundles-base.css:94 */
+:where(.solo-page) a:active,
+:where(.solo-page) a:hover {
+  outline-width: 0;
+}
+
+/* w3.css:70, answers messages.css:72, messages.pcss.css:65, tabledrag.css:46 */
+:where(.solo-page) abbr[title] {
+  text-decoration: underline;
+  text-decoration: underline dotted;
+}
+
+/* w3.css:85, answers w3-modern.css:128 */
+:where(.solo-page) mark {
+  background: var(--r-background);
+  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
+  color: var(--r-text);
+}
+
+/* w3.css:112, answers w3-modern.css:153 */
+:where(.solo-page) figure {
+  margin-block: 1em;
+  margin-inline: 40px;
+}
+
+/* w3.css:129, answers base.css:46, base.pcss.css:38 */
+:where(.solo-page) hr {
+  height: 0;
+}
+
+/* w3.css:135, answers admin_toolbar_search.css:95, form.css:90, form.pcss.css:83 */
+:where(.solo-page) input,
+:where(.solo-page) select,
+:where(.solo-page) textarea,
+:where(.solo-page) optgroup {
+  font: inherit;
+}
+
+/* w3.css:144, answers w3-modern.css:179 */
+:where(.solo-page) optgroup {
+  font-weight: bold;
+}
+
+/* w3.css:173, answers paragraphs-bundles-base.css:94 */
+:where(.solo-page) button:-moz-focusring {
+  outline: 1px dotted ButtonText;
+}
+
+/* w3.css:180, answers form.css:66, form.pcss.css:59, w3-modern.css:205 */
+:where(.solo-page) fieldset {
+  border: 1px solid var(--solo-w3-fieldset-border);
+  margin-block: 0;
+  margin-inline: 2px;
+  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
+  padding-block-start: 0.35em;
+  padding-inline: 0.625em;
+  padding-block-end: 0.75em;
+}
+
+/* w3.css:190, answers form.css:74, form.pcss.css:67 */
+:where(.solo-page) legend {
+  display: table;
+}
+
+/* w3.css:238, answers base.css:52, base.pcss.css:44, simple_sitemap.xsl.css:6 */
+:where(.solo-page) h1 {
+  font-size: 36px;
+}
+
+/* w3.css:242, answers base.css:58, base.pcss.css:50, w3-modern.css:269 */
+:where(.solo-page) h2 {
+  font-size: 30px;
+}
+
+/* w3.css:246, answers base.css:64, base.pcss.css:56, w3-modern.css:273 */
+:where(.solo-page) h3 {
+  font-size: 24px;
+}
+
+/* w3.css:250, answers base.css:70, base.pcss.css:62, w3-modern.css:277 */
+:where(.solo-page) h4 {
+  font-size: 20px;
+}
+
+/* w3.css:254, answers base.css:78, base.pcss.css:70, w3-modern.css:281 */
+:where(.solo-page) h5 {
+  font-size: 18px;
+}
+
+/* w3.css:258, answers base.css:78, base.pcss.css:70, w3-modern.css:285 */
+:where(.solo-page) h6 {
+  font-size: 16px;
+}
+
+/* w3.css:278, answers base.css:58, base.css:64, base.css:70 */
+:where(.solo-page) h1,
+:where(.solo-page) h2,
+:where(.solo-page) h3,
+:where(.solo-page) h4,
+:where(.solo-page) h5,
+:where(.solo-page) h6 {
+  margin-block: 10px;
+  margin-inline: 0;
+}
+
+/* w3.css:294, answers w3-modern.css:320 */
+:where(.solo-page) hr {
+  border: 0;
+  border-block-start: 1px solid var(--r-border);
+  margin-block: 20px;
+  margin-inline: auto;
+}
+
+/* w3.css:311, answers admin_toolbar_search.css:64, admin_toolbar_search.css:72, base.css:40 */
+:where(.solo-page) a {
+  color: inherit;
+}
+
+/* w3.css:315, answers w3-modern.css:347 */
+.w3-table-all {
+  border-collapse: collapse;
+  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
+  border-spacing: 0;
+}
+
+/* w3.css:323, answers w3-modern.css:340, w3-modern.css:347 */
+:where(.solo-page) .w3-table-all {
+  border: 1px solid var(--r-border);
+}
+
+/* w3.css:328, answers system.admin.css:79, webform.element.likert.css:72 */
+.solo-page .w3-bordered tr,
+.solo-page .w3-table-all tr {
+  border-block-end: 1px solid var(--r-border);
+}
+
+/* w3.css:334, answers image.admin.css:72, locale.admin.css:40, paragraphs-bundles-custom.css:171 */
+.solo-page .w3-table-all tr:nth-child(even),
+.solo-page .w3-striped tbody tr:nth-child(even) {
+  background-color: var(--r-background);
+}
+
+/* w3.css:340, answers image.admin.css:72, locale.admin.css:40, paragraphs-bundles-custom.css:171 */
+.solo-page .w3-table-all tr:nth-child(odd) {
+  background-color: var(--r-background);
+}
+
+/* w3.css:345, answers contextual.theme.css:87, horizontal-tabs.css:69, image.admin.css:72 */
+.solo-page .w3-hoverable tbody tr:hover,
+.solo-page .w3-ul.w3-hoverable li:hover {
+  background-color: var(--r-background);
+}
+
+/* w3.css:351, answers diff.double-column.css:11, diff.double-column.css:14, diff.double-column.css:25 */
+.w3-centered tr th,
+.w3-centered tr td {
+  text-align: center;
+}
+
+/* w3.css:356, answers datepicker.css:71, datepicker.css:77, diff.double-column.css:11 */
+.w3-table td,
+.w3-table th,
+.w3-table-all td,
+.w3-table-all th {
+  padding: 8px;
+  text-align: var(--solo-text-align-start);
+}
+
+/* w3.css:356, answers cloudflare-purge-form.css:306, diff.double-column.css:29, diff.single-column.css:29 */
+.w3-table td,
+.w3-table-all td {
+  display: table-cell;
+  vertical-align: top;
+}
+
+/* w3.css:366, answers datepicker.css:71, datepicker.css:77, diff.double-column.css:17 */
+.w3-table th:first-child,
+.w3-table td:first-child,
+.w3-table-all th:first-child,
+.w3-table-all td:first-child {
+  padding-inline-start: 16px;
+}
+
+/* w3.css:373, answers w3-modern.css:396 */
+.w3-btn,
+.w3-button {
+  padding-block: 8px;
+  padding-inline: 16px;
+}
+
+/* w3.css:403, answers w3-modern.css:396 */
+.w3-btn:disabled,
+.w3-button:disabled {
+  cursor: not-allowed;
+}
+
+/* w3.css:415, answers w3-modern.css:410 */
+.w3-btn.w3-disabled:hover,
+.w3-btn:disabled:hover {
+  box-shadow: none;
+}
+
+/* w3.css:420, answers w3-modern.css:439 */
+:where(.solo-page) .w3-badge,
+:where(.solo-page) .w3-tag {
+  background-color: var(--r-background);
+  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
+  color: var(--r-text);
+}
+
+/* w3.css:442, answers index.css:1, locale.admin.css:123, w3-modern.css:458 */
+.w3-ul li {
+  padding-block: 8px;
+  padding-inline: 16px;
+  border-block-end: 1px solid var(--r-border);
+}
+
+/* w3.css:449, answers index.css:1 */
+:where(.solo-page) :where(.w3-ul) li:last-child {
+  border-block-end: none;
+}
+
+/* w3.css:462, answers w3-modern.css:472 */
+.w3-tooltip:hover .w3-text {
+  display: inline-block;
+}
+
+/* w3.css:474, answers w3-modern.css:488 */
+:where(.solo-page) .w3-input {
+  padding: 8px;
+  border: none;
+  border-block-end: 1px solid var(--r-border);
+}
+
+/* w3.css:483, answers w3-modern.css:496 */
+:where(.solo-page) .w3-select {
+  padding-block: 9px;
+  padding-inline: 0;
+  border: none;
+  border-block-end: 1px solid var(--r-border);
+}
+
+/* w3.css:499, answers w3-modern.css:515 */
+:where(.solo-page) .w3-dropdown-hover:first-child,
+:where(.solo-page) .w3-dropdown-click:hover {
+  background-color: var(--r-background);
+  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
+  color: var(--r-text);
+}
+
+/* w3.css:507, answers w3-modern.css:2106, w3-modern.css:396, w3-modern.css:521 */
+.solo-page .w3-dropdown-hover:hover > .w3-button:first-child,
+.solo-page .w3-dropdown-click:hover > .w3-button:first-child {
+  background-color: var(--r-background);
+  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
+  color: var(--r-text);
+}
+
+/* w3.css:515, answers w3-modern.css:526 */
+:where(.solo-page) .w3-dropdown-content {
+  background-color: var(--r-background);
+  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
+  color: var(--r-text);
+}
+
+/* w3.css:529, answers w3-modern.css:526 */
+:where(.solo-page) :where(.w3-dropdown-hover:hover) .w3-dropdown-content {
+  display: block;
+}
+
+/* w3.css:541, answers w3-modern.css:546 */
+:where(.solo-page) .w3-sidebar {
+  background-color: var(--r-background);
+}
+
+/* w3.css:556, answers w3-modern.css:526 */
+:where(.solo-page) :where(.w3-bar-block .w3-dropdown-hover) .w3-dropdown-content,
+:where(.solo-page) :where(.w3-bar-block .w3-dropdown-click) .w3-dropdown-content {
+  min-width: 100%;
+}
+
+/* w3.css:561, answers w3-modern.css:396, w3-modern.css:566, w3css-paragraphs-slideshow.css:121 */
+.w3-bar-block .w3-dropdown-hover .w3-button,
+.w3-bar-block .w3-dropdown-click .w3-button {
+  text-align: var(--solo-text-align-start);
+  padding-block: 8px;
+  padding-inline: 16px;
+}
+
+/* w3.css:569, answers w3-modern.css:2149 */
+.w3-main,
+:where(.solo-page) #main {
+  transition: margin-left 0.4s;
+}
+
+/* w3.css:593, answers w3-modern.css:598, w3-modern.css:663 */
+.w3-center .w3-bar {
+  display: inline-block;
+  width: auto;
+}
+
+/* w3.css:598, answers w3-modern.css:608, w3-modern.css:626 */
+.w3-bar .w3-bar-item {
+  padding-block: 8px;
+  padding-inline: 16px;
+  float: inline-start;
+  width: auto;
+}
+
+/* w3.css:607, answers w3-modern.css:504, w3-modern.css:617 */
+.w3-bar .w3-dropdown-hover,
+.w3-bar .w3-dropdown-click {
+  position: static;
+  float: inline-start;
+}
+
+/* w3.css:613, answers w3-modern.css:396 */
+:where(.solo-page) :where(.w3-bar) .w3-button {
+  white-space: normal;
+}
+
+/* w3.css:617, answers w3-modern.css:608, w3-modern.css:626, w3-modern.css:924 */
+.w3-bar-block .w3-bar-item {
+  width: 100%;
+  padding-block: 8px;
+  padding-inline: 16px;
+  text-align: var(--solo-text-align-start);
+  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
+  float: none;
+}
+
+/* w3.css:628, answers w3-modern.css:626 */
+.w3-bar-block.w3-center .w3-bar-item {
+  text-align: center;
+}
+
+/* w3.css:661, answers w3-modern.css:674 */
+.w3-col,
+.w3-half,
+.w3-third,
+.w3-twothird,
+.w3-threequarter,
+.w3-quarter {
+  float: inline-start;
+}
+
+/* w3.css:661, answers w3-modern.css:737, w3-modern.css:742, w3-modern.css:751 */
+.w3-half,
+.w3-third,
+.w3-twothird,
+.w3-threequarter,
+.w3-quarter {
+  width: 100%;
+}
+
+/* w3.css:671, answers w3-modern.css:674, w3-modern.css:683, w3-modern.css:687 */
+.w3-col.s1 {
+  width: 8.33333%;
+}
+
+/* w3.css:675, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:687 */
+.w3-col.s2 {
+  width: 16.66666%;
+}
+
+/* w3.css:679, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+.w3-col.s3 {
+  width: 24.99999%;
+}
+
+/* w3.css:683, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+.w3-col.s4 {
+  width: 33.33333%;
+}
+
+/* w3.css:687, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+.w3-col.s5 {
+  width: 41.66666%;
+}
+
+/* w3.css:691, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+.w3-col.s6 {
+  width: 49.99999%;
+}
+
+/* w3.css:695, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+.w3-col.s7 {
+  width: 58.33333%;
+}
+
+/* w3.css:699, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+.w3-col.s8 {
+  width: 66.66666%;
+}
+
+/* w3.css:703, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+.w3-col.s9 {
+  width: 74.99999%;
+}
+
+/* w3.css:707, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+.w3-col.s10 {
+  width: 83.33333%;
+}
+
+/* w3.css:711, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+.w3-col.s11 {
+  width: 91.66666%;
+}
+
+/* w3.css:715, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+.w3-col.s12 {
+  width: 99.99999%;
+}
+
+/* w3.css:720, answers w3-modern.css:674, w3-modern.css:683, w3-modern.css:687 */
+@media (min-width: 601px) {
+  .w3-col.m1 {
+    width: 8.33333%;
+  }
+}
+
+/* w3.css:724, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:687 */
+@media (min-width: 601px) {
+  .w3-col.m2 {
+    width: 16.66666%;
+  }
+}
+
+/* w3.css:728, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 601px) {
+  .w3-col.m3,
+  .w3-quarter {
+    width: 24.99999%;
+  }
+}
+
+/* w3.css:733, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 601px) {
+  .w3-col.m4,
+  .w3-third {
+    width: 33.33333%;
+  }
+}
+
+/* w3.css:738, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 601px) {
+  .w3-col.m5 {
+    width: 41.66666%;
+  }
+}
+
+/* w3.css:742, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 601px) {
+  .w3-col.m6,
+  .w3-half {
+    width: 49.99999%;
+  }
+}
+
+/* w3.css:747, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 601px) {
+  .w3-col.m7 {
+    width: 58.33333%;
+  }
+}
+
+/* w3.css:751, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 601px) {
+  .w3-col.m8,
+  .w3-twothird {
+    width: 66.66666%;
+  }
+}
+
+/* w3.css:756, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 601px) {
+  .w3-col.m9,
+  .w3-threequarter {
+    width: 74.99999%;
+  }
+}
+
+/* w3.css:761, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 601px) {
+  .w3-col.m10 {
+    width: 83.33333%;
+  }
+}
+
+/* w3.css:765, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 601px) {
+  .w3-col.m11 {
+    width: 91.66666%;
+  }
+}
+
+/* w3.css:769, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 601px) {
+  .w3-col.m12 {
+    width: 99.99999%;
+  }
+}
+
+/* w3.css:776, answers w3-modern.css:674, w3-modern.css:683, w3-modern.css:687 */
+@media (min-width: 62rem) {
+  .w3-col.l1 {
+    width: 8.33333%;
+  }
+}
+
+/* w3.css:780, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:687 */
+@media (min-width: 62rem) {
+  .w3-col.l2 {
+    width: 16.66666%;
+  }
+}
+
+/* w3.css:784, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 62rem) {
+  .w3-col.l3 {
+    width: 24.99999%;
+  }
+}
+
+/* w3.css:788, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 62rem) {
+  .w3-col.l4 {
+    width: 33.33333%;
+  }
+}
+
+/* w3.css:792, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 62rem) {
+  .w3-col.l5 {
+    width: 41.66666%;
+  }
+}
+
+/* w3.css:796, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 62rem) {
+  .w3-col.l6 {
+    width: 49.99999%;
+  }
+}
+
+/* w3.css:800, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 62rem) {
+  .w3-col.l7 {
+    width: 58.33333%;
+  }
+}
+
+/* w3.css:804, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 62rem) {
+  .w3-col.l8 {
+    width: 66.66666%;
+  }
+}
+
+/* w3.css:808, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 62rem) {
+  .w3-col.l9 {
+    width: 74.99999%;
+  }
+}
+
+/* w3.css:812, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 62rem) {
+  .w3-col.l10 {
+    width: 83.33333%;
+  }
+}
+
+/* w3.css:816, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 62rem) {
+  .w3-col.l11 {
+    width: 91.66666%;
+  }
+}
+
+/* w3.css:820, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
+@media (min-width: 62rem) {
+  .w3-col.l12 {
+    width: 99.99999%;
+  }
+}
+
+/* w3.css:845, answers w3-modern.css:892, w3-modern.css:982 */
+.w3-auto {
+  max-width: 1140px;
+}
+
+/* w3.css:884, answers w3-modern.css:853, w3-modern.css:982 */
+@media (max-width: 1205px) {
+  .w3-auto {
+    max-width: 95%;
+  }
+}
+
+/* w3.css:891, answers w3-modern.css:590, w3-modern.css:899 */
+@media (max-width: 600px) {
+  .w3-modal-content {
+    margin-block: 0;
+    margin-inline: 10px;
+  }
+}
+
+/* w3.css:901, answers w3-modern.css:526 */
+@media (max-width: 600px) {
+  :where(.solo-page) :where(.w3-dropdown-hover.w3-mobile) .w3-dropdown-content,
+  :where(.solo-page) :where(.w3-dropdown-click.w3-mobile) .w3-dropdown-content {
+    position: relative;
+  }
+}
+
+/* w3.css:915, answers w3-modern.css:626 */
+@media (max-width: 600px) {
+  .w3-bar-item.w3-mobile {
+    text-align: center;
+  }
+}
+
+/* w3.css:933, answers w3-modern.css:590, w3-modern.css:951 */
+@media (max-width: 768px) {
+  .w3-modal-content {
+    width: 500px;
+  }
+}
+
+/* w3.css:944, answers w3-modern.css:590, w3-modern.css:940 */
+@media (min-width: 62rem) {
+  .w3-modal-content {
+    width: 900px;
+  }
+}
+
+/* w3.css:950, answers w3-modern.css:590, w3-modern.css:899, w3-modern.css:940 */
+@media (min-width: 601px) {
+  :where(.solo-page) .w3-modal-content {
+    margin: auto;
+    background-color: var(--r-background);
+    /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
+    width: 600px;
+  }
+}
+
+/* w3.css:989, answers w3-modern.css:853, w3-modern.css:892 */
+@media (max-width: 61.99875rem) {
+  .w3-auto {
+    max-width: 100%;
+  }
+}
+
+/* w3.css:1087, answers admin.toolbar.css:111, datepicker.css:44, datepicker.css:82 */
+.w3-display-container:hover span.w3-display-hover {
+  display: inline-block;
+}
+
+/* w3.css:1095, answers w3-modern.css:1083 */
+:where(.solo-page) :where(.w3-display-container:hover) .w3-display-hover {
+  display: block;
+}
+
+/* w3.css:1128, answers w3-modern.css:1122 */
+.w3-row-padding,
+.w3-row-padding > .w3-half,
+.w3-row-padding > .w3-third,
+.w3-row-padding > .w3-twothird,
+.w3-row-padding > .w3-threequarter,
+.w3-row-padding > .w3-quarter,
+.w3-row-padding > .w3-col {
+  padding-block: 0;
+  padding-inline: 8px;
+}
+
+/* w3.css:1139, answers w3-modern.css:1127 */
+.w3-container,
+.w3-panel {
+  padding-block: 0.01em;
+  padding-inline: 16px;
+}
+
+/* w3.css:1150, answers w3-modern.css:1150 */
+.w3-codespan {
+  font-size: 16px;
+}
+
+/* w3.css:1156, answers w3-modern.css:1142 */
+:where(.solo-page) .w3-code {
+  background-color: var(--r-background);
+  padding-block: 8px;
+  padding-inline: 12px;
+}
+
+/* w3.css:1167, answers w3-modern.css:1137, w3-modern.css:1150 */
+:where(.solo-page) .w3-codespan {
+  background-color: var(--r-background);
+  font-size: 110%;
+}
+
+/* w3.css:1186, answers w3-modern.css:2143 */
+.w3-spin {
+  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
+  animation: w3-spin 2s infinite linear;
+}
+
+/* w3.css:1201, answers w3-modern.css:2143 */
+.w3-animate-fading {
+  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
+  animation: fading 10s infinite;
+}
+
+/* w3.css:1220, answers w3-modern.css:2143 */
+.w3-animate-opacity {
+  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
+  animation: opac 0.8s;
+}
+
+/* w3.css:1235, answers w3-modern.css:2143 */
+.w3-animate-top {
+  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
+  animation: animatetop 0.4s;
+}
+
+/* w3.css:1253, answers w3-modern.css:2143 */
+.w3-animate-left {
+  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
+  animation: animateleft 0.4s;
+}
+
+/* w3.css:1271, answers w3-modern.css:2143 */
+.w3-animate-right {
+  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
+  animation: animateright 0.4s;
+}
+
+/* w3.css:1289, answers w3-modern.css:2143 */
+.w3-animate-bottom {
+  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
+  animation: animatebottom 0.4s;
+}
+
+/* w3.css:1307, answers w3-modern.css:2143 */
+.w3-animate-zoom {
+  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
+  animation: animatezoom 0.6s;
+}
+
+/* w3.css:1322, answers w3-modern.css:2149 */
+.w3-animate-input {
+  transition: width 0.4s ease-in-out;
+}
 
 /* ==== from css/base/solo-normalize.css ==== */
 
@@ -2790,766 +3555,4 @@ html.gap-14 .solo-inner .solo-menu-tree__menubar li.solo-menu-tree__item > butto
   :where(.solo-page) .form-actions input {
     min-width: 80px;
   }
-}
-
-/* ==== from css/w3-css/w3.css ==== */
-
-/* w3.css:51, answers blazy.flybox.css:24, blazy.flybox.css:76, w3-modern.css:92 */
-:where(.solo-page) audio:not([controls]) {
-  display: none;
-  height: 0;
-}
-
-/* w3.css:65, answers paragraphs-bundles-base.css:94 */
-:where(.solo-page) a:active,
-:where(.solo-page) a:hover {
-  outline-width: 0;
-}
-
-/* w3.css:70, answers messages.css:72, messages.pcss.css:65, tabledrag.css:46 */
-:where(.solo-page) abbr[title] {
-  text-decoration: underline;
-  text-decoration: underline dotted;
-}
-
-/* w3.css:85, answers w3-modern.css:128 */
-:where(.solo-page) mark {
-  background: var(--r-background);
-  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
-  color: var(--r-text);
-}
-
-/* w3.css:112, answers w3-modern.css:153 */
-:where(.solo-page) figure {
-  margin-block: 1em;
-  margin-inline: 40px;
-}
-
-/* w3.css:129, answers base.css:46, base.pcss.css:38 */
-:where(.solo-page) hr {
-  height: 0;
-}
-
-/* w3.css:135, answers admin_toolbar_search.css:95, form.css:90, form.pcss.css:83 */
-:where(.solo-page) input,
-:where(.solo-page) select,
-:where(.solo-page) textarea,
-:where(.solo-page) optgroup {
-  font: inherit;
-}
-
-/* w3.css:144, answers w3-modern.css:179 */
-:where(.solo-page) optgroup {
-  font-weight: bold;
-}
-
-/* w3.css:173, answers paragraphs-bundles-base.css:94 */
-:where(.solo-page) button:-moz-focusring {
-  outline: 1px dotted ButtonText;
-}
-
-/* w3.css:180, answers form.css:66, form.pcss.css:59, w3-modern.css:205 */
-:where(.solo-page) fieldset {
-  border: 1px solid var(--solo-w3-fieldset-border);
-  margin-block: 0;
-  margin-inline: 2px;
-  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
-  padding-block-start: 0.35em;
-  padding-inline: 0.625em;
-  padding-block-end: 0.75em;
-}
-
-/* w3.css:190, answers form.css:74, form.pcss.css:67 */
-:where(.solo-page) legend {
-  display: table;
-}
-
-/* w3.css:238, answers base.css:52, base.pcss.css:44, simple_sitemap.xsl.css:6 */
-:where(.solo-page) h1 {
-  font-size: 36px;
-}
-
-/* w3.css:242, answers base.css:58, base.pcss.css:50, w3-modern.css:269 */
-:where(.solo-page) h2 {
-  font-size: 30px;
-}
-
-/* w3.css:246, answers base.css:64, base.pcss.css:56, w3-modern.css:273 */
-:where(.solo-page) h3 {
-  font-size: 24px;
-}
-
-/* w3.css:250, answers base.css:70, base.pcss.css:62, w3-modern.css:277 */
-:where(.solo-page) h4 {
-  font-size: 20px;
-}
-
-/* w3.css:254, answers base.css:78, base.pcss.css:70, w3-modern.css:281 */
-:where(.solo-page) h5 {
-  font-size: 18px;
-}
-
-/* w3.css:258, answers base.css:78, base.pcss.css:70, w3-modern.css:285 */
-:where(.solo-page) h6 {
-  font-size: 16px;
-}
-
-/* w3.css:278, answers base.css:58, base.css:64, base.css:70 */
-:where(.solo-page) h1,
-:where(.solo-page) h2,
-:where(.solo-page) h3,
-:where(.solo-page) h4,
-:where(.solo-page) h5,
-:where(.solo-page) h6 {
-  margin-block: 10px;
-  margin-inline: 0;
-}
-
-/* w3.css:294, answers w3-modern.css:320 */
-:where(.solo-page) hr {
-  border: 0;
-  border-block-start: 1px solid var(--r-border);
-  margin-block: 20px;
-  margin-inline: auto;
-}
-
-/* w3.css:311, answers admin_toolbar_search.css:64, admin_toolbar_search.css:72, base.css:40 */
-:where(.solo-page) a {
-  color: inherit;
-}
-
-/* w3.css:315, answers w3-modern.css:347 */
-.w3-table-all {
-  border-collapse: collapse;
-  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
-  border-spacing: 0;
-}
-
-/* w3.css:323, answers w3-modern.css:340, w3-modern.css:347 */
-:where(.solo-page) .w3-table-all {
-  border: 1px solid var(--r-border);
-}
-
-/* w3.css:328, answers system.admin.css:79, webform.element.likert.css:72 */
-.solo-page .w3-bordered tr,
-.solo-page .w3-table-all tr {
-  border-block-end: 1px solid var(--r-border);
-}
-
-/* w3.css:334, answers image.admin.css:72, locale.admin.css:40, paragraphs-bundles-custom.css:171 */
-.solo-page .w3-table-all tr:nth-child(even),
-.solo-page .w3-striped tbody tr:nth-child(even) {
-  background-color: var(--r-background);
-}
-
-/* w3.css:340, answers image.admin.css:72, locale.admin.css:40, paragraphs-bundles-custom.css:171 */
-.solo-page .w3-table-all tr:nth-child(odd) {
-  background-color: var(--r-background);
-}
-
-/* w3.css:345, answers contextual.theme.css:87, horizontal-tabs.css:69, image.admin.css:72 */
-.solo-page .w3-hoverable tbody tr:hover,
-.solo-page .w3-ul.w3-hoverable li:hover {
-  background-color: var(--r-background);
-}
-
-/* w3.css:351, answers diff.double-column.css:11, diff.double-column.css:14, diff.double-column.css:25 */
-.w3-centered tr th,
-.w3-centered tr td {
-  text-align: center;
-}
-
-/* w3.css:356, answers datepicker.css:71, datepicker.css:77, diff.double-column.css:11 */
-.w3-table td,
-.w3-table th,
-.w3-table-all td,
-.w3-table-all th {
-  padding: 8px;
-  text-align: var(--solo-text-align-start);
-}
-
-/* w3.css:356, answers cloudflare-purge-form.css:306, diff.double-column.css:29, diff.single-column.css:29 */
-.w3-table td,
-.w3-table-all td {
-  display: table-cell;
-  vertical-align: top;
-}
-
-/* w3.css:366, answers datepicker.css:71, datepicker.css:77, diff.double-column.css:17 */
-.w3-table th:first-child,
-.w3-table td:first-child,
-.w3-table-all th:first-child,
-.w3-table-all td:first-child {
-  padding-inline-start: 16px;
-}
-
-/* w3.css:373, answers w3-modern.css:396 */
-.w3-btn,
-.w3-button {
-  padding-block: 8px;
-  padding-inline: 16px;
-}
-
-/* w3.css:403, answers w3-modern.css:396 */
-.w3-btn:disabled,
-.w3-button:disabled {
-  cursor: not-allowed;
-}
-
-/* w3.css:415, answers w3-modern.css:410 */
-.w3-btn.w3-disabled:hover,
-.w3-btn:disabled:hover {
-  box-shadow: none;
-}
-
-/* w3.css:420, answers w3-modern.css:439 */
-:where(.solo-page) .w3-badge,
-:where(.solo-page) .w3-tag {
-  background-color: var(--r-background);
-  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
-  color: var(--r-text);
-}
-
-/* w3.css:442, answers index.css:1, locale.admin.css:123, w3-modern.css:458 */
-.w3-ul li {
-  padding-block: 8px;
-  padding-inline: 16px;
-  border-block-end: 1px solid var(--r-border);
-}
-
-/* w3.css:449, answers index.css:1 */
-:where(.solo-page) :where(.w3-ul) li:last-child {
-  border-block-end: none;
-}
-
-/* w3.css:462, answers w3-modern.css:472 */
-.w3-tooltip:hover .w3-text {
-  display: inline-block;
-}
-
-/* w3.css:474, answers w3-modern.css:488 */
-:where(.solo-page) .w3-input {
-  padding: 8px;
-  border: none;
-  border-block-end: 1px solid var(--r-border);
-}
-
-/* w3.css:483, answers w3-modern.css:496 */
-:where(.solo-page) .w3-select {
-  padding-block: 9px;
-  padding-inline: 0;
-  border: none;
-  border-block-end: 1px solid var(--r-border);
-}
-
-/* w3.css:499, answers w3-modern.css:515 */
-:where(.solo-page) .w3-dropdown-hover:first-child,
-:where(.solo-page) .w3-dropdown-click:hover {
-  background-color: var(--r-background);
-  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
-  color: var(--r-text);
-}
-
-/* w3.css:507, answers w3-modern.css:2106, w3-modern.css:396, w3-modern.css:521 */
-.solo-page .w3-dropdown-hover:hover > .w3-button:first-child,
-.solo-page .w3-dropdown-click:hover > .w3-button:first-child {
-  background-color: var(--r-background);
-  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
-  color: var(--r-text);
-}
-
-/* w3.css:515, answers w3-modern.css:526 */
-:where(.solo-page) .w3-dropdown-content {
-  background-color: var(--r-background);
-  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
-  color: var(--r-text);
-}
-
-/* w3.css:529, answers w3-modern.css:526 */
-:where(.solo-page) :where(.w3-dropdown-hover:hover) .w3-dropdown-content {
-  display: block;
-}
-
-/* w3.css:541, answers w3-modern.css:546 */
-:where(.solo-page) .w3-sidebar {
-  background-color: var(--r-background);
-}
-
-/* w3.css:556, answers w3-modern.css:526 */
-:where(.solo-page) :where(.w3-bar-block .w3-dropdown-hover) .w3-dropdown-content,
-:where(.solo-page) :where(.w3-bar-block .w3-dropdown-click) .w3-dropdown-content {
-  min-width: 100%;
-}
-
-/* w3.css:561, answers w3-modern.css:396, w3-modern.css:566, w3css-paragraphs-slideshow.css:121 */
-.w3-bar-block .w3-dropdown-hover .w3-button,
-.w3-bar-block .w3-dropdown-click .w3-button {
-  text-align: var(--solo-text-align-start);
-  padding-block: 8px;
-  padding-inline: 16px;
-}
-
-/* w3.css:569, answers w3-modern.css:2149 */
-.w3-main,
-:where(.solo-page) #main {
-  transition: margin-left 0.4s;
-}
-
-/* w3.css:593, answers w3-modern.css:598, w3-modern.css:663 */
-.w3-center .w3-bar {
-  display: inline-block;
-  width: auto;
-}
-
-/* w3.css:598, answers w3-modern.css:608, w3-modern.css:626 */
-.w3-bar .w3-bar-item {
-  padding-block: 8px;
-  padding-inline: 16px;
-  float: inline-start;
-  width: auto;
-}
-
-/* w3.css:607, answers w3-modern.css:504, w3-modern.css:617 */
-.w3-bar .w3-dropdown-hover,
-.w3-bar .w3-dropdown-click {
-  position: static;
-  float: inline-start;
-}
-
-/* w3.css:613, answers w3-modern.css:396 */
-:where(.solo-page) :where(.w3-bar) .w3-button {
-  white-space: normal;
-}
-
-/* w3.css:617, answers w3-modern.css:608, w3-modern.css:626, w3-modern.css:924 */
-.w3-bar-block .w3-bar-item {
-  width: 100%;
-  padding-block: 8px;
-  padding-inline: 16px;
-  text-align: var(--solo-text-align-start);
-  /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
-  float: none;
-}
-
-/* w3.css:628, answers w3-modern.css:626 */
-.w3-bar-block.w3-center .w3-bar-item {
-  text-align: center;
-}
-
-/* w3.css:661, answers w3-modern.css:674 */
-.w3-col,
-.w3-half,
-.w3-third,
-.w3-twothird,
-.w3-threequarter,
-.w3-quarter {
-  float: inline-start;
-}
-
-/* w3.css:661, answers w3-modern.css:737, w3-modern.css:742, w3-modern.css:751 */
-.w3-half,
-.w3-third,
-.w3-twothird,
-.w3-threequarter,
-.w3-quarter {
-  width: 100%;
-}
-
-/* w3.css:671, answers w3-modern.css:674, w3-modern.css:683, w3-modern.css:687 */
-.w3-col.s1 {
-  width: 8.33333%;
-}
-
-/* w3.css:675, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:687 */
-.w3-col.s2 {
-  width: 16.66666%;
-}
-
-/* w3.css:679, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-.w3-col.s3 {
-  width: 24.99999%;
-}
-
-/* w3.css:683, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-.w3-col.s4 {
-  width: 33.33333%;
-}
-
-/* w3.css:687, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-.w3-col.s5 {
-  width: 41.66666%;
-}
-
-/* w3.css:691, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-.w3-col.s6 {
-  width: 49.99999%;
-}
-
-/* w3.css:695, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-.w3-col.s7 {
-  width: 58.33333%;
-}
-
-/* w3.css:699, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-.w3-col.s8 {
-  width: 66.66666%;
-}
-
-/* w3.css:703, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-.w3-col.s9 {
-  width: 74.99999%;
-}
-
-/* w3.css:707, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-.w3-col.s10 {
-  width: 83.33333%;
-}
-
-/* w3.css:711, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-.w3-col.s11 {
-  width: 91.66666%;
-}
-
-/* w3.css:715, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-.w3-col.s12 {
-  width: 99.99999%;
-}
-
-/* w3.css:720, answers w3-modern.css:674, w3-modern.css:683, w3-modern.css:687 */
-@media (min-width: 601px) {
-  .w3-col.m1 {
-    width: 8.33333%;
-  }
-}
-
-/* w3.css:724, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:687 */
-@media (min-width: 601px) {
-  .w3-col.m2 {
-    width: 16.66666%;
-  }
-}
-
-/* w3.css:728, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 601px) {
-  .w3-col.m3,
-  .w3-quarter {
-    width: 24.99999%;
-  }
-}
-
-/* w3.css:733, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 601px) {
-  .w3-col.m4,
-  .w3-third {
-    width: 33.33333%;
-  }
-}
-
-/* w3.css:738, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 601px) {
-  .w3-col.m5 {
-    width: 41.66666%;
-  }
-}
-
-/* w3.css:742, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 601px) {
-  .w3-col.m6,
-  .w3-half {
-    width: 49.99999%;
-  }
-}
-
-/* w3.css:747, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 601px) {
-  .w3-col.m7 {
-    width: 58.33333%;
-  }
-}
-
-/* w3.css:751, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 601px) {
-  .w3-col.m8,
-  .w3-twothird {
-    width: 66.66666%;
-  }
-}
-
-/* w3.css:756, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 601px) {
-  .w3-col.m9,
-  .w3-threequarter {
-    width: 74.99999%;
-  }
-}
-
-/* w3.css:761, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 601px) {
-  .w3-col.m10 {
-    width: 83.33333%;
-  }
-}
-
-/* w3.css:765, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 601px) {
-  .w3-col.m11 {
-    width: 91.66666%;
-  }
-}
-
-/* w3.css:769, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 601px) {
-  .w3-col.m12 {
-    width: 99.99999%;
-  }
-}
-
-/* w3.css:776, answers w3-modern.css:674, w3-modern.css:683, w3-modern.css:687 */
-@media (min-width: 62rem) {
-  .w3-col.l1 {
-    width: 8.33333%;
-  }
-}
-
-/* w3.css:780, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:687 */
-@media (min-width: 62rem) {
-  .w3-col.l2 {
-    width: 16.66666%;
-  }
-}
-
-/* w3.css:784, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 62rem) {
-  .w3-col.l3 {
-    width: 24.99999%;
-  }
-}
-
-/* w3.css:788, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 62rem) {
-  .w3-col.l4 {
-    width: 33.33333%;
-  }
-}
-
-/* w3.css:792, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 62rem) {
-  .w3-col.l5 {
-    width: 41.66666%;
-  }
-}
-
-/* w3.css:796, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 62rem) {
-  .w3-col.l6 {
-    width: 49.99999%;
-  }
-}
-
-/* w3.css:800, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 62rem) {
-  .w3-col.l7 {
-    width: 58.33333%;
-  }
-}
-
-/* w3.css:804, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 62rem) {
-  .w3-col.l8 {
-    width: 66.66666%;
-  }
-}
-
-/* w3.css:808, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 62rem) {
-  .w3-col.l9 {
-    width: 74.99999%;
-  }
-}
-
-/* w3.css:812, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 62rem) {
-  .w3-col.l10 {
-    width: 83.33333%;
-  }
-}
-
-/* w3.css:816, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 62rem) {
-  .w3-col.l11 {
-    width: 91.66666%;
-  }
-}
-
-/* w3.css:820, answers w3-modern.css:674, w3-modern.css:679, w3-modern.css:683 */
-@media (min-width: 62rem) {
-  .w3-col.l12 {
-    width: 99.99999%;
-  }
-}
-
-/* w3.css:845, answers w3-modern.css:892, w3-modern.css:982 */
-.w3-auto {
-  max-width: 1140px;
-}
-
-/* w3.css:884, answers w3-modern.css:853, w3-modern.css:982 */
-@media (max-width: 1205px) {
-  .w3-auto {
-    max-width: 95%;
-  }
-}
-
-/* w3.css:891, answers w3-modern.css:590, w3-modern.css:899 */
-@media (max-width: 600px) {
-  .w3-modal-content {
-    margin-block: 0;
-    margin-inline: 10px;
-  }
-}
-
-/* w3.css:901, answers w3-modern.css:526 */
-@media (max-width: 600px) {
-  :where(.solo-page) :where(.w3-dropdown-hover.w3-mobile) .w3-dropdown-content,
-  :where(.solo-page) :where(.w3-dropdown-click.w3-mobile) .w3-dropdown-content {
-    position: relative;
-  }
-}
-
-/* w3.css:915, answers w3-modern.css:626 */
-@media (max-width: 600px) {
-  .w3-bar-item.w3-mobile {
-    text-align: center;
-  }
-}
-
-/* w3.css:933, answers w3-modern.css:590, w3-modern.css:951 */
-@media (max-width: 768px) {
-  .w3-modal-content {
-    width: 500px;
-  }
-}
-
-/* w3.css:944, answers w3-modern.css:590, w3-modern.css:940 */
-@media (min-width: 62rem) {
-  .w3-modal-content {
-    width: 900px;
-  }
-}
-
-/* w3.css:950, answers w3-modern.css:590, w3-modern.css:899, w3-modern.css:940 */
-@media (min-width: 601px) {
-  :where(.solo-page) .w3-modal-content {
-    margin: auto;
-    background-color: var(--r-background);
-    /* stylelint-disable-next-line order/properties-order -- declaration order changes the result here (shorthand and longhand, all, or a physical and logical pair) */
-    width: 600px;
-  }
-}
-
-/* w3.css:989, answers w3-modern.css:853, w3-modern.css:892 */
-@media (max-width: 61.99875rem) {
-  .w3-auto {
-    max-width: 100%;
-  }
-}
-
-/* w3.css:1087, answers admin.toolbar.css:111, datepicker.css:44, datepicker.css:82 */
-.w3-display-container:hover span.w3-display-hover {
-  display: inline-block;
-}
-
-/* w3.css:1095, answers w3-modern.css:1083 */
-:where(.solo-page) :where(.w3-display-container:hover) .w3-display-hover {
-  display: block;
-}
-
-/* w3.css:1128, answers w3-modern.css:1122 */
-.w3-row-padding,
-.w3-row-padding > .w3-half,
-.w3-row-padding > .w3-third,
-.w3-row-padding > .w3-twothird,
-.w3-row-padding > .w3-threequarter,
-.w3-row-padding > .w3-quarter,
-.w3-row-padding > .w3-col {
-  padding-block: 0;
-  padding-inline: 8px;
-}
-
-/* w3.css:1139, answers w3-modern.css:1127 */
-.w3-container,
-.w3-panel {
-  padding-block: 0.01em;
-  padding-inline: 16px;
-}
-
-/* w3.css:1150, answers w3-modern.css:1150 */
-.w3-codespan {
-  font-size: 16px;
-}
-
-/* w3.css:1156, answers w3-modern.css:1142 */
-:where(.solo-page) .w3-code {
-  background-color: var(--r-background);
-  padding-block: 8px;
-  padding-inline: 12px;
-}
-
-/* w3.css:1167, answers w3-modern.css:1137, w3-modern.css:1150 */
-:where(.solo-page) .w3-codespan {
-  background-color: var(--r-background);
-  font-size: 110%;
-}
-
-/* w3.css:1186, answers w3-modern.css:2143 */
-.w3-spin {
-  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
-  animation: w3-spin 2s infinite linear;
-}
-
-/* w3.css:1201, answers w3-modern.css:2143 */
-.w3-animate-fading {
-  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
-  animation: fading 10s infinite;
-}
-
-/* w3.css:1220, answers w3-modern.css:2143 */
-.w3-animate-opacity {
-  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
-  animation: opac 0.8s;
-}
-
-/* w3.css:1235, answers w3-modern.css:2143 */
-.w3-animate-top {
-  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
-  animation: animatetop 0.4s;
-}
-
-/* w3.css:1253, answers w3-modern.css:2143 */
-.w3-animate-left {
-  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
-  animation: animateleft 0.4s;
-}
-
-/* w3.css:1271, answers w3-modern.css:2143 */
-.w3-animate-right {
-  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
-  animation: animateright 0.4s;
-}
-
-/* w3.css:1289, answers w3-modern.css:2143 */
-.w3-animate-bottom {
-  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
-  animation: animatebottom 0.4s;
-}
-
-/* w3.css:1307, answers w3-modern.css:2143 */
-.w3-animate-zoom {
-  /* stylelint-disable-next-line no-unknown-animations -- keyframes are defined in another stylesheet (shared keyframes, palette or W3.CSS), so this file cannot see them */
-  animation: animatezoom 0.6s;
-}
-
-/* w3.css:1322, answers w3-modern.css:2149 */
-.w3-animate-input {
-  transition: width 0.4s ease-in-out;
 }

@@ -6,6 +6,7 @@
 
 - The System Messages region shows a block placed in it, such as a View, again. In 2.0.0 the region stayed hidden unless it held a Drupal message. [#3648009](https://www.drupal.org/project/solo/issues/3648009)
 - The page title follows its font size settings for small and large screens and its Google font again, and its default size is back to 64px on large screens. In 2.0.0 every page title was 36px in the heading font. [#3648164](https://www.drupal.org/project/solo/issues/3648164)
+- Headings (h1 to h6) are sized in rem again and get smaller on small screens, as in 1.x. In 2.0.0 the W3.CSS heading sizes in fixed px (h1 36px, h3 24px) won over Solo's own, because the W3.CSS part of solo-host-overrides.css came last; it now comes first, as w3.css loaded first in 1.x. The same order also restores Solo's focus outline, form font, hr and list padding rules over the W3.CSS ones. [#3648164](https://www.drupal.org/project/solo/issues/3648164)
 
 ## 2.0.0 - 2026-12-10
 

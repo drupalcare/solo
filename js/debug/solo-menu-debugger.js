@@ -41,7 +41,7 @@
       }
 
       try {
-        const stack = new Error().stack;
+        const { stack } = new Error();
         if (!stack) return 'system';
 
         const patterns = [
@@ -142,7 +142,7 @@
             mutation.type === 'attributes' &&
             mutation.attributeName?.startsWith('aria-')
           ) {
-            const oldValue = mutation.oldValue;
+            const { oldValue } = mutation;
             const newValue = mutation.target.getAttribute(
               mutation.attributeName,
             );
@@ -192,7 +192,7 @@
       const flushTabindexQueue = () => {
         if (tabindexQueue.length === 0) return;
 
-        const component = tabindexQueue[0].component;
+        const { component } = tabindexQueue[0];
 
         // Log as batch (like animations)
         if (tabindexQueue.length > 5) {
@@ -299,8 +299,8 @@
       const flushAnimationQueue = () => {
         if (animationQueue.length === 0) return;
 
-        const component = animationQueue[0].component;
-        const action = animationQueue[0].action;
+        const { component } = animationQueue[0];
+        const { action } = animationQueue[0];
 
         // Single batch entry to stateLog (not individual entries)
         const batchEntry = {

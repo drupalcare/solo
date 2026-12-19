@@ -15,7 +15,7 @@
 
   let currentLayout = Drupal.solo.getLayout();
   let previousLayout = currentLayout;
-  const animations = Drupal.solo.animations;
+  const { animations } = Drupal.solo;
 
   // Register component with state manager
   if (Drupal.solo.menuState) {

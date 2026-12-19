@@ -13,7 +13,7 @@
   // Component name for state manager
   const COMPONENT_NAME = 'main';
 
-  const animations = Drupal.solo.animations;
+  const { animations } = Drupal.solo;
 
   // Register component with state manager
   if (Drupal.solo.menuState) {
@@ -413,8 +413,8 @@
         let isToggled = false;
 
         if (Drupal.solo.menuState) {
-          const state = Drupal.solo.menuState.getMenuState(subMenu);
-          isToggled = state.isOpen;
+          const submenuState = Drupal.solo.menuState.getMenuState(subMenu);
+          isToggled = submenuState.isOpen;
         } else {
           isToggled = subMenu.classList.contains('solo-is-open');
         }
@@ -447,9 +447,9 @@
 
         // CREATE NEW FUNCTION for each button - THIS IS THE FIX
         const handler = function (event) {
-          const button = event.currentTarget;
-          const subMenu = button.nextElementSibling;
-          eventHandlers.dropdownTogglerButtonIsClicked(button, subMenu);
+          const toggler = event.currentTarget;
+          const subMenu = toggler.nextElementSibling;
+          eventHandlers.dropdownTogglerButtonIsClicked(toggler, subMenu);
         };
 
         eventHandlers.clickHandlers.set(button, handler);
@@ -565,7 +565,7 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.defaultPrevented) return;
-      const target = event.target;
+      const { target } = event;
 
       // WCAG 1.4.13: a dropdown opened by hovering closes with Escape wherever
       // focus is, without moving the pointer. One opened from the keyboard, or

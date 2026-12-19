@@ -39,10 +39,10 @@
   Drupal.behaviors.soloMenuSubmenuPosition = {
     attach(context) {
       const breakpoint = Drupal.solo.getBreakpointNumber('mn');
-      const windowWidth = window.innerWidth;
+      const initialWidth = window.innerWidth;
 
       // Quit if the screen is smaller than the breakpoint
-      if (!Drupal.solo.isLargeLayout(windowWidth, breakpoint)) {
+      if (!Drupal.solo.isLargeLayout(initialWidth, breakpoint)) {
         return;
       }
 
@@ -82,8 +82,8 @@
       }
 
       // Function 7: Get space from `li` end to the right window edge
-      function getSpaceRight(liRect, windowWidth) {
-        return windowWidth - liRect.right;
+      function getSpaceRight(liRect, viewportWidth) {
+        return viewportWidth - liRect.right;
       }
 
       // Function to reposition second-level submenus

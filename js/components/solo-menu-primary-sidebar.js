@@ -43,13 +43,13 @@
       const pointerHandler = () => {
         hadKeyboardEvent = false;
       };
-      const focusHandler = (e) => {
-        if (hadKeyboardEvent || e.target.matches(':focus-visible')) {
-          e.target.classList.add('solo-is-focus-visible');
+      const focusHandler = (event) => {
+        if (hadKeyboardEvent || event.target.matches(':focus-visible')) {
+          event.target.classList.add('solo-is-focus-visible');
         }
       };
-      const blurHandler = (e) => {
-        e.target.classList.remove('solo-is-focus-visible');
+      const blurHandler = (event) => {
+        event.target.classList.remove('solo-is-focus-visible');
       };
 
       // Track keyboard vs pointer interaction

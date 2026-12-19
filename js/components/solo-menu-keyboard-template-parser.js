@@ -90,7 +90,7 @@
     }
 
     getSubmenuDirection(element) {
-      const isSidebar = this.templateInfo.isSidebar;
+      const { isSidebar } = this.templateInfo;
       const isRTL = document.documentElement.dir === 'rtl';
 
       if (isSidebar) {

@@ -60,7 +60,7 @@
         return;
       }
 
-      const target = event.target;
+      const { target } = event;
 
       // Verify target is still in DOM
       if (!document.contains(target)) {
@@ -70,7 +70,7 @@
         return;
       }
 
-      const key = event.key;
+      const { key } = event;
 
       // Check if core is still valid
       if (!this.core || !this.core.templateInfo) {
@@ -86,7 +86,7 @@
       }
 
       const itemStructure = parser.getItemStructure(target);
-      const isSidebar = this.core.templateInfo.isSidebar;
+      const { isSidebar } = this.core.templateInfo;
 
       if (
         [
@@ -167,6 +167,10 @@
         case 'Home':
         case 'End':
           this.navigateToEnd(target, key === 'Home');
+          break;
+
+        default:
+          // Every other key keeps its browser behavior.
           break;
       }
     }

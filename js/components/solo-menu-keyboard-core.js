@@ -38,7 +38,7 @@
 
     parseTemplate() {
       const wrapper = this.menuWrapper;
-      const classList = wrapper.classList;
+      const { classList } = wrapper;
 
       this.templateInfo = {
         menuType: this.detectMenuType(classList),

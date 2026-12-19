@@ -71,7 +71,7 @@
    */
   const synchronizeInputs = (changedInput, inputToSync) => {
     try {
-      const value = changedInput.value;
+      const { value } = changedInput;
 
       // Only sync if value is valid or empty
       if (isValidColor(value)) {

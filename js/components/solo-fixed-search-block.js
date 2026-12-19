@@ -669,7 +669,7 @@
             return;
           }
 
-          const target = event.target;
+          const { target } = event;
           // Treat clicks as "outside" if they are neither inside the block nor on any open button.
           const isOutsideClick =
             !searchBlock.contains(target) &&

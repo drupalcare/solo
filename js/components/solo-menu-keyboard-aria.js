@@ -44,7 +44,7 @@
             mutation.attributeName === 'aria-expanded'
           ) {
             // FIX: Prevent redundant calls by checking if value actually changed
-            const oldValue = mutation.oldValue;
+            const { oldValue } = mutation;
             const newValue = mutation.target.getAttribute('aria-expanded');
             if (oldValue !== newValue) {
               this.syncAriaStates(mutation.target);

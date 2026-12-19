@@ -163,7 +163,7 @@
     clickDelay: 500,
   };
 
-  const animations = Drupal.solo.animations;
+  const { animations } = Drupal.solo;
   const prefersReducedMotion = () =>
     window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -588,7 +588,7 @@
     try {
       element.classList.add(`solo-list-depth-${depth}`);
 
-      const children = element.children;
+      const { children } = element;
       for (let i = 0; i < children.length; i++) {
         if (children[i] instanceof HTMLElement) {
           children[i].classList.add(`solo-item-depth-${depth}`);

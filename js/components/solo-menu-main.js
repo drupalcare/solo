@@ -51,18 +51,70 @@
           return;
         }
 
-        // Initialize sticky navigation
-        let origOffsetY = mainNavigation.offsetTop;
+        // Sticky navigation. The menu sticks below a top admin bar, whose
+        // height solo-admin-offset.js writes as --solo-offset-top (#3648184);
+        // 0 when there is none or the script is not attached (visitors).
+        const root = document.documentElement;
+        const adminOffset = () =>
+          parseFloat(
+            window.getComputedStyle(root).getPropertyValue('--solo-offset-top'),
+          ) || 0;
+
+        // Where the menu's top sits in the page when it is not stuck. Measured
+        // with the class off, so a stuck menu never reports its stuck spot.
+        const naturalTop = () => {
+          const stuck = mainNavigation.classList.contains('solo-sticky');
+          if (stuck) {
+            mainNavigation.classList.remove('solo-sticky');
+          }
+          const top =
+            mainNavigation.getBoundingClientRect().top + window.scrollY;
+          if (stuck) {
+            mainNavigation.classList.add('solo-sticky');
+          }
+          return top;
+        };
+
+        let offset = adminOffset();
+        let origOffsetY = naturalTop();
         let scrollTicking = false;
+
+        const applySticky = () => {
+          mainNavigation.classList.toggle(
+            'solo-sticky',
+            window.scrollY > origOffsetY - offset,
+          );
+        };
+
+        // Keeps a focused item or an anchor target clear of the stuck menu
+        // and the admin bar (WCAG 2.4.11), as the root's scroll padding. It
+        // is written inline: element resets in other modules cannot undo it,
+        // and core Toolbar writes the same property inline with only its own
+        // height, so it is written again after core (see the jQuery event
+        // below). The menu's height is capped at half the window, so an open
+        // mobile menu does not push focus away.
+        const updateScrollPadding = () => {
+          const height = Math.min(
+            mainNavigation.getBoundingClientRect().height,
+            window.innerHeight / 2,
+          );
+          root.style.scrollPaddingTop = `${Math.ceil(offset + height)}px`;
+        };
+
+        // Measures again when the layout moved: a resize, or the admin bar
+        // changed height (core Toolbar also pads the body then).
+        const remeasure = () => {
+          offset = adminOffset();
+          origOffsetY = naturalTop();
+          applySticky();
+          updateScrollPadding();
+        };
 
         // Optimized scroll handler with RAF throttling
         const handleScroll = () => {
           if (!scrollTicking) {
             window.requestAnimationFrame(() => {
-              mainNavigation.classList.toggle(
-                'solo-sticky',
-                window.scrollY > origOffsetY,
-              );
+              applySticky();
               scrollTicking = false;
             });
             scrollTicking = true;
@@ -73,9 +125,7 @@
         if (Drupal.solo.menuState) {
           Drupal.solo.menuState.addResizeHandler(
             COMPONENT_NAME,
-            (screenInfo) => {
-              origOffsetY = mainNavigation.offsetTop;
-            },
+            remeasure,
             250,
           );
         } else {
@@ -83,18 +133,30 @@
           let resizeTimeout;
           const handleResize = () => {
             clearTimeout(resizeTimeout);
-            resizeTimeout = setTimeout(() => {
-              origOffsetY = mainNavigation.offsetTop;
-            }, 250);
+            resizeTimeout = setTimeout(remeasure, 250);
           };
 
           mainNavigation._soloResizeHandler = handleResize;
           window.addEventListener('resize', handleResize);
         }
 
+        document.addEventListener('solo:offset-top', remeasure);
+        // Core Toolbar rewrites the root's scroll padding when the offset
+        // changes; this runs one frame after it. jQuery only when the page
+        // already has it; it is never added.
+        const afterCore = () =>
+          window.requestAnimationFrame(updateScrollPadding);
+        if (window.jQuery) {
+          window.jQuery(document).on('drupalViewportOffsetChange', afterCore);
+        }
+        updateScrollPadding();
+        applySticky();
+
         // Store handlers for potential cleanup
         mainNavigation._soloHandlers = {
           scroll: handleScroll,
+          offset: remeasure,
+          core: afterCore,
         };
 
         // Attach scroll event listener
@@ -131,6 +193,22 @@
               mainNavigation._soloHandlers.scroll,
             );
             delete mainNavigation._soloHandlers.scroll;
+          }
+          if (mainNavigation._soloHandlers?.offset) {
+            document.removeEventListener(
+              'solo:offset-top',
+              mainNavigation._soloHandlers.offset,
+            );
+            delete mainNavigation._soloHandlers.offset;
+          }
+          if (mainNavigation._soloHandlers?.core && window.jQuery) {
+            window
+              .jQuery(document)
+              .off(
+                'drupalViewportOffsetChange',
+                mainNavigation._soloHandlers.core,
+              );
+            delete mainNavigation._soloHandlers.core;
           }
 
           // Clean up resize handler if not using state manager

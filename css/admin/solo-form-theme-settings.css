@@ -697,7 +697,9 @@ form.system-theme-settings > .form-actions {
      of absolutely positioned descendants (core's .visually-hidden text in
      every section), so its overflow clips them. Without it they sat at their
      place deep in the scrolled sections, outside the form, and the document
-     grew and shrank with each section, which moved the page. */
+     grew and shrank with each section, which moved the page. This page runs in
+     the admin theme, where Solo's --solo-offset-top (front end only) is not
+     written, so it keeps the admin theme's own variables. */
   form.system-theme-settings.solo-nav-active {
     --s-shell-top: max(var(--drupal-displace-offset-top, 0px), calc(var(--gin-toolbar-y-offset, 0px) + var(--gin-height-sticky, 0px)));
     --s-shell-height: calc(100dvh - var(--s-shell-top) - 0.75rem);

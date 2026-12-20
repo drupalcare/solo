@@ -41,10 +41,11 @@
     border-block-start: 1px solid var(--r-border);
   }
 
+  /* The open sticky menu fits the window below a top admin bar (#3648184). */
   .solo-primary-menu.solo-sticky {
     overflow-y: auto;
     height: 100%;
-    max-height: 100vh;
+    max-height: calc(100dvh - var(--solo-offset-top, 0px));
   }
 
   :where(.solo-inner .solo-menu-tree--megamenu) :where(ul).solo-menu-tree__submenu {

@@ -334,9 +334,13 @@
 
 @layer solo.utilities {
   /* Global Classes */
+
+  /* --solo-offset-top is the height of a fixed admin bar at the top, written
+   by solo-admin-offset.js only for users who have one; 0 for everyone else.
+   Spec: the lane's planning/sticky-admin-offset (#3648184). */
   .solo-sticky {
     position: sticky;
-    inset-block-start: 0;
+    inset-block-start: var(--solo-offset-top, 0);
     inset-inline-start: 0;
     width: 100%;
     height: auto;

@@ -130,6 +130,11 @@
       "dependencies": ["core/drupal", "core/once"]
     },
     {
+      "id": "component-admin-offset",
+      "js": ["js/components/solo-admin-offset.js"],
+      "dependencies": ["core/drupal", "core/once"]
+    },
+    {
       "id": "base-full-opacity",
       "was": "solo-full-opacity",
       "meta": { "header": true },

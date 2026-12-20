@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- The sticky main menu now sticks below the admin bar for logged-in users: core Toolbar, core Navigation's top bar, and Gin's versions of them. Before, it stuck at the very top of the window, behind the bar, so it looked as if it did not stick. A new script measures the bar and follows it when its height changes; it is sent only to users who have an admin bar, and visitors see no change. The open sticky menu on small screens fits the space below the bar, and focused links and anchor targets are no longer hidden under the stuck menu. A sub-theme that sets its own `top: 0` on `.solo-sticky` outside a cascade layer keeps sticking at 0. [#3648184](https://www.drupal.org/project/solo/issues/3648184)
 - The System Messages region shows a block placed in it, such as a View, again. In 2.0.0 the region stayed hidden unless it held a Drupal message. [#3648009](https://www.drupal.org/project/solo/issues/3648009)
 - The System Messages region no longer shows an empty band when a block placed in it prints nothing. Its inner box had padding in 2.0.0, unlike 1.x. [#3648009](https://www.drupal.org/project/solo/issues/3648009)
 - The page title follows its font size settings for small and large screens and its Google font again, and its default size is back to 64px on large screens. In 2.0.0 every page title was 36px in the heading font. [#3648164](https://www.drupal.org/project/solo/issues/3648164)

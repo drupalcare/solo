@@ -1,7 +1,7 @@
 {
   "folders": {
     "base": {
-      "declarations": 3063,
+      "declarations": 3069,
       "files": 10,
       "important": 105,
       "over_020": 978,
@@ -15,17 +15,17 @@
       "with_id": 340
     },
     "components": {
-      "declarations": 2609,
+      "declarations": 2607,
       "files": 37,
       "important": 385,
       "over_020": 567,
       "with_id": 205
     },
     "layout": {
-      "declarations": 436,
+      "declarations": 435,
       "files": 9,
       "important": 39,
-      "over_020": 84,
+      "over_020": 83,
       "with_id": 5
     },
     "predefined": {

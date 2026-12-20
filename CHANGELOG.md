@@ -2,9 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- Utility class `solo-views-row-border`: put it on the page wrapper, a region or a View, and Views using the Unformatted list style get a line between their rows, in the region's border color. Grid, HTML list and Table styles are not changed. [#3648132](https://www.drupal.org/project/solo/issues/3648132)
+- Utility class `solo-sidebar-block-border`: put it on the page wrapper or the main container, and the blocks of the left and right sidebars get a line between them, in the region's border color. [#3648132](https://www.drupal.org/project/solo/issues/3648132)
+
 ### Fixed
 
 - The System Messages region shows a block placed in it, such as a View, again. In 2.0.0 the region stayed hidden unless it held a Drupal message. [#3648009](https://www.drupal.org/project/solo/issues/3648009)
+- The System Messages region no longer shows an empty band when a block placed in it prints nothing. Its inner box had padding in 2.0.0, unlike 1.x. [#3648009](https://www.drupal.org/project/solo/issues/3648009)
 - The page title follows its font size settings for small and large screens and its Google font again, and its default size is back to 64px on large screens. In 2.0.0 every page title was 36px in the heading font. [#3648164](https://www.drupal.org/project/solo/issues/3648164)
 - Headings (h1 to h6) are sized in rem again and get smaller on small screens, as in 1.x. In 2.0.0 the W3.CSS heading sizes in fixed px (h1 36px, h3 24px) won over Solo's own, because the W3.CSS part of solo-host-overrides.css came last; it now comes first, as w3.css loaded first in 1.x. The same order also restores Solo's focus outline, form font, hr and list padding rules over the W3.CSS ones. [#3648164](https://www.drupal.org/project/solo/issues/3648164)
 

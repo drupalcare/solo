@@ -367,6 +367,25 @@
     box-shadow: 0 var(--solo-px1) var(--solo-px3) 0 rgb(0, 0, 0, 0.12);
   }
 
+  /* A line between the rows of a View with the Unformatted list style (#3648132).
+     Put the class on the page wrapper, a region or a View. Only rows that sit
+     directly in the view content match, so Grid, HTML list and Table styles do
+     not. The line takes the region's border color. */
+  :where(.solo-views-row-border) :is(.view-content, .view-grouping-content) > .views-row:where(:not(:last-child)) {
+    margin-block-end: var(--solo-px16);
+    padding-block-end: var(--solo-px16);
+    border-block-end: 1px solid var(--r-border, var(--solo-border-default));
+  }
+
+  /* A line between the blocks of the left and right sidebars (#3648132). Put
+     the class on the page wrapper or the main container. The line sits between
+     two blocks, never above the first one, in the region's border color. */
+  :where(.solo-sidebar-block-border :is(.solo-region-box__inner--sidebar-first, .solo-region-box__inner--sidebar-second) > .solo-block) + .solo-block {
+    margin-block-start: var(--solo-px16);
+    padding-block-start: var(--solo-px16);
+    border-block-start: 1px solid var(--r-border, var(--solo-border-default));
+  }
+
   .visually-hidden {
     overflow: hidden;
     clip: rect(1px, 1px, 1px, 1px);

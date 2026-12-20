@@ -55,8 +55,10 @@
     height: 100%;
   }
 
-  .solo-inner:not(.solo-primary-menu__inner, .solo-primary-sidebar-menu__inner, .solo-status-messages__inner, .solo-highlighted__inner, .solo-container--top-active-1 > .solo-inner, .solo-container--main-active-1 > .solo-inner, .solo-container--bottom-active-1 > .solo-inner, .solo-container--footer > .solo-inner, .solo-copyright__inner),
-  .solo-inner:not(.solo-primary-menu__inner, .solo-primary-sidebar-menu__inner, .solo-system-messages__inner, .solo-highlighted__inner, .solo-container--top-active-1 > .solo-inner, .solo-container--main-active-1 > .solo-inner, .solo-container--bottom-active-1 > .solo-inner, .solo-container--footer > .solo-inner, .solo-copyright__inner) {
+  /* One :not() list holds the new and the deprecated System Messages inner
+   class: as two selectors, each matched the other name and padded the region
+   (#3648009). */
+  .solo-inner:not(.solo-primary-menu__inner, .solo-primary-sidebar-menu__inner, .solo-status-messages__inner, .solo-system-messages__inner, .solo-highlighted__inner, .solo-container--top-active-1 > .solo-inner, .solo-container--main-active-1 > .solo-inner, .solo-container--bottom-active-1 > .solo-inner, .solo-container--footer > .solo-inner, .solo-copyright__inner) {
     padding: var(--solo-gap);
   }
 

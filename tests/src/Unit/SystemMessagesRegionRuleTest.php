@@ -59,6 +59,34 @@ class SystemMessagesRegionRuleTest extends TestCase {
   }
 
   /**
+   * The region's inner box gets no padding, under either class name.
+   *
+   * With padding, a block that prints an empty wrapper showed the region as
+   * an empty band (#3648009 follow-up). Two selectors, each excluding one
+   * name, padded it: each matched the name the other excluded.
+   */
+  public function testInnerBoxHasNoPadding(): void {
+    $raw = file_get_contents(dirname(__DIR__, 3) . '/css/layout/solo-layout.css');
+    $this->assertIsString($raw);
+    $css = (string) preg_replace('#/\*.*?\*/#s', '', $raw);
+    preg_match_all('#([^{}]+)\{\s*padding:\s*var\(--solo-gap\);?\s*\}#', $css, $m);
+    $checked = 0;
+    foreach ($m[1] as $group) {
+      foreach ($this->splitList($group) as $selector) {
+        if (!str_starts_with(trim($selector), '.solo-inner:not(')) {
+          continue;
+        }
+        $checked++;
+        foreach (['.solo-status-messages__inner', '.solo-system-messages__inner'] as $name) {
+          $this->assertStringContainsString($name, $selector,
+            "The padded .solo-inner selector must exclude $name.");
+        }
+      }
+    }
+    $this->assertGreaterThan(0, $checked, 'The padded .solo-inner rule was found.');
+  }
+
+  /**
    * Splits a selector list on its top-level commas.
    *
    * @return list<string>

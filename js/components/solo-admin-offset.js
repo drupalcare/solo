@@ -28,9 +28,6 @@
    */
   const PROPERTY = '--solo-offset-top';
 
-  // BEGIN sticky-admin-offset shared code, spec v1. Same in every theme;
-  // checked by check-sticky-offset-copies.py. Change the spec (lane
-  // planning/sticky-admin-offset) first.
   /**
    * Elements that mark an admin bar at the top of the window.
    *
@@ -127,8 +124,6 @@
     });
     return Math.max(0, Math.ceil(edge));
   };
-
-  // END sticky-admin-offset shared code.
 
   Drupal.behaviors.soloAdminOffset = {
     attach() {

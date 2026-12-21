@@ -371,20 +371,20 @@
     box-shadow: 0 var(--solo-px1) var(--solo-px3) 0 rgb(0, 0, 0, 0.12);
   }
 
-  /* Line classes (#3648132): page wrapper = every region, region field = that region only. */
-  :where(.solo-block-top-border, .solo-block-bottom-border, .solo-block-top-border .solo-inner, .solo-block-top-border .solo-region-box__inner, .solo-block-bottom-border .solo-inner, .solo-block-bottom-border .solo-region-box__inner) > [id^="block-"] ~ [id^="block-"],
-  :where(.solo-views-row-top-border .view-content, .solo-views-row-top-border .view-grouping-content, .solo-views-row-bottom-border .view-content, .solo-views-row-bottom-border .view-grouping-content) > .views-row ~ .views-row {
+  /* Line classes (#3648132): in a region's or View's class field only; on the page wrapper they do nothing. */
+  :where(.solo-block-top-border:not(.solo-page), .solo-block-bottom-border:not(.solo-page), .solo-block-top-border:not(.solo-page) .solo-inner, .solo-block-top-border:not(.solo-page) .solo-region-box__inner, .solo-block-bottom-border:not(.solo-page) .solo-inner, .solo-block-bottom-border:not(.solo-page) .solo-region-box__inner) > [id^="block-"] ~ [id^="block-"],
+  :where(.solo-views-row-top-border:not(.solo-page) .view-content, .solo-views-row-top-border:not(.solo-page) .view-grouping-content, .solo-views-row-bottom-border:not(.solo-page) .view-content, .solo-views-row-bottom-border:not(.solo-page) .view-grouping-content) > .views-row ~ .views-row {
     margin-block-start: var(--solo-px16);
   }
 
-  :where(.solo-block-top-border, .solo-block-top-border :is(.solo-inner, .solo-region-box__inner)) > [id^="block-"],
-  :where(.solo-views-row-top-border :is(.view-content, .view-grouping-content)) > .views-row {
+  :where(.solo-block-top-border:not(.solo-page), .solo-block-top-border:not(.solo-page) :is(.solo-inner, .solo-region-box__inner)) > [id^="block-"],
+  :where(.solo-views-row-top-border:not(.solo-page) :is(.view-content, .view-grouping-content)) > .views-row {
     padding-block-start: var(--solo-px16);
     border-block-start: 1px solid var(--r-border, var(--solo-border-default));
   }
 
-  :where(.solo-block-bottom-border, .solo-block-bottom-border :is(.solo-inner, .solo-region-box__inner)) > [id^="block-"],
-  :where(.solo-views-row-bottom-border :is(.view-content, .view-grouping-content)) > .views-row {
+  :where(.solo-block-bottom-border:not(.solo-page), .solo-block-bottom-border:not(.solo-page) :is(.solo-inner, .solo-region-box__inner)) > [id^="block-"],
+  :where(.solo-views-row-bottom-border:not(.solo-page) :is(.view-content, .view-grouping-content)) > .views-row {
     padding-block-end: var(--solo-px16);
     border-block-end: 1px solid var(--r-border, var(--solo-border-default));
   }

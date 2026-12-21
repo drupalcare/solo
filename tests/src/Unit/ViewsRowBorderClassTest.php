@@ -30,8 +30,8 @@ class ViewsRowBorderClassTest extends TestCase {
     $css = (string) file_get_contents(dirname(__DIR__, 3) . '/css/base/solo-global.css');
     $css = (string) preg_replace('#/\*.*?\*/#s', '', $css);
     $rules = [
-      'border-block-start' => ':where(.solo-views-row-top-border :is(.view-content, .view-grouping-content)) > .views-row',
-      'border-block-end' => ':where(.solo-views-row-bottom-border :is(.view-content, .view-grouping-content)) > .views-row',
+      'border-block-start' => ':where(.solo-views-row-top-border:not(.solo-page) :is(.view-content, .view-grouping-content)) > .views-row',
+      'border-block-end' => ':where(.solo-views-row-bottom-border:not(.solo-page) :is(.view-content, .view-grouping-content)) > .views-row',
     ];
     foreach ($rules as $property => $selector) {
       $at = strpos($css, $selector);
@@ -48,18 +48,19 @@ class ViewsRowBorderClassTest extends TestCase {
   }
 
   /**
-   * The block line classes draw on every region block, page-wide or per region.
+   * The block line classes draw on every block of the region they are set on.
    *
    * They match core's block id, not .solo-block, so menu blocks (a nav without
-   * .solo-block) get the line too. The class works on an ancestor of the
-   * region (page wrapper, container) and on the region's own inner element.
+   * .solo-block) get the line too. The class works on a container and on the
+   * region's own inner element, never on the page wrapper (.solo-page), where
+   * it would reach the header and system messages (#3648132).
    */
   public function testBlockLineClassesCoverEveryRegionBlock(): void {
     $css = (string) file_get_contents(dirname(__DIR__, 3) . '/css/base/solo-global.css');
     $css = (string) preg_replace('#/\*.*?\*/#s', '', $css);
     $rules = [
-      'border-block-start' => ':where(.solo-block-top-border, .solo-block-top-border :is(.solo-inner, .solo-region-box__inner)) > [id^="block-"]',
-      'border-block-end' => ':where(.solo-block-bottom-border, .solo-block-bottom-border :is(.solo-inner, .solo-region-box__inner)) > [id^="block-"]',
+      'border-block-start' => ':where(.solo-block-top-border:not(.solo-page), .solo-block-top-border:not(.solo-page) :is(.solo-inner, .solo-region-box__inner)) > [id^="block-"]',
+      'border-block-end' => ':where(.solo-block-bottom-border:not(.solo-page), .solo-block-bottom-border:not(.solo-page) :is(.solo-inner, .solo-region-box__inner)) > [id^="block-"]',
     ];
     foreach ($rules as $property => $selector) {
       $at = strpos($css, $selector);
@@ -73,6 +74,7 @@ class ViewsRowBorderClassTest extends TestCase {
       $this->assertGreaterThan(0, substr_count($between, '{') - substr_count($between, '}'), 'The rule sits inside the utilities layer block.');
     }
     $this->assertStringNotContainsString('solo-sidebar-block-border', $css, 'The unreleased sidebar-only class is gone.');
+    $this->assertDoesNotMatchRegularExpression('/\\.solo-(block|views-row)-(top|bottom)-border(?!:not\\(\\.solo-page\\))/', $css, 'No line class selector reaches the page wrapper.');
   }
 
 }

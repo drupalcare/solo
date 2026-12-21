@@ -4,8 +4,8 @@
 
 ### Added
 
-- Utility classes `solo-views-row-top-border` and `solo-views-row-bottom-border`: a line above, or under, every row of a View with the Unformatted list style, first and last included, in the region's border color. Put one on the page wrapper, a region or a View. Grid, HTML list and Table styles are not changed. [#3648132](https://www.drupal.org/project/solo/issues/3648132)
-- Utility classes `solo-block-top-border` and `solo-block-bottom-border`: a line above, or under, every block, first and last included, in the region's border color. Put one on the page wrapper for every region, or in a region's or container's class field for that region only. Every kind of block gets the line, menu blocks included, for visitors and logged-in users alike. [#3648132](https://www.drupal.org/project/solo/issues/3648132)
+- Utility classes `solo-views-row-top-border` and `solo-views-row-bottom-border`: a line above, or under, every row of a View with the Unformatted list style, first and last included, in the region's border color. Put one in the class field of each region that should have the lines, or on a View; not on the page wrapper. Grid, HTML list and Table styles are not changed. [#3648132](https://www.drupal.org/project/solo/issues/3648132)
+- Utility classes `solo-block-top-border` and `solo-block-bottom-border`: a line above, or under, every block, first and last included, in the region's border color. Put one in the class field of each region or container that should have the lines; not on the page wrapper, where it reaches every block of the site, header and system messages included. Every kind of block gets the line, menu blocks included, for visitors and logged-in users alike. [#3648132](https://www.drupal.org/project/solo/issues/3648132)
 
 ### Fixed
 

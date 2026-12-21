@@ -40,12 +40,15 @@ class ViewsRowBorderClassTest extends TestCase {
   }
 
   /**
-   * The sidebar block rule targets blocks after a block, in the sidebars only.
+   * The sidebar block rule targets every block after a block, in the sidebars.
+   *
+   * It matches core's block id, not .solo-block, so menu blocks (a nav without
+   * .solo-block) get the line and do not break it for the next block.
    */
   public function testSidebarBlockRuleTargetsSidebarsOnly(): void {
     $css = (string) file_get_contents(dirname(__DIR__, 3) . '/css/base/solo-global.css');
     $css = (string) preg_replace('#/\*.*?\*/#s', '', $css);
-    $selector = ':where(.solo-sidebar-block-border :is(.solo-region-box__inner--sidebar-first, .solo-region-box__inner--sidebar-second) > .solo-block) + .solo-block';
+    $selector = ':where(.solo-sidebar-block-border :is(.solo-region-box__inner--sidebar-first, .solo-region-box__inner--sidebar-second) > [id^="block-"]) ~ [id^="block-"]';
     $at = strpos($css, $selector);
     $this->assertIsInt($at, 'The solo-sidebar-block-border rule exists for the two sidebars only.');
     $layer = strrpos(substr($css, 0, $at), '@layer solo.utilities');

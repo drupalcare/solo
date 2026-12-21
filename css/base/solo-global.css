@@ -383,8 +383,12 @@
 
   /* A line between the blocks of the left and right sidebars (#3648132). Put
      the class on the page wrapper or the main container. The line sits between
-     two blocks, never above the first one, in the region's border color. */
-  :where(.solo-sidebar-block-border :is(.solo-region-box__inner--sidebar-first, .solo-region-box__inner--sidebar-second) > .solo-block) + .solo-block {
+     two blocks, never above the first one, in the region's border color.
+     Every placed block carries core's id="block-..." whatever its template
+     (menu blocks print a nav without .solo-block), and "~" skips anything in
+     between, such as a placeholder for a block loaded later for logged-in
+     users. */
+  :where(.solo-sidebar-block-border :is(.solo-region-box__inner--sidebar-first, .solo-region-box__inner--sidebar-second) > [id^="block-"]) ~ [id^="block-"] {
     margin-block-start: var(--solo-px16);
     padding-block-start: var(--solo-px16);
     border-block-start: 1px solid var(--r-border, var(--solo-border-default));

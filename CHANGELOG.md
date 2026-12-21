@@ -5,7 +5,7 @@
 ### Added
 
 - Utility class `solo-views-row-border`: put it on the page wrapper, a region or a View, and Views using the Unformatted list style get a line between their rows, in the region's border color. Grid, HTML list and Table styles are not changed. [#3648132](https://www.drupal.org/project/solo/issues/3648132)
-- Utility class `solo-sidebar-block-border`: put it on the page wrapper or the main container, and the blocks of the left and right sidebars get a line between them, in the region's border color. [#3648132](https://www.drupal.org/project/solo/issues/3648132)
+- Utility class `solo-sidebar-block-border`: put it on the page wrapper or the main container, and the blocks of the left and right sidebars get a line between them, in the region's border color. Every kind of block gets the line, menu blocks included, for visitors and logged-in users alike. [#3648132](https://www.drupal.org/project/solo/issues/3648132)
 
 ### Fixed
 

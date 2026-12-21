@@ -371,27 +371,22 @@
     box-shadow: 0 var(--solo-px1) var(--solo-px3) 0 rgb(0, 0, 0, 0.12);
   }
 
-  /* A line between the rows of a View with the Unformatted list style (#3648132).
-     Put the class on the page wrapper, a region or a View. Only rows that sit
-     directly in the view content match, so Grid, HTML list and Table styles do
-     not. The line takes the region's border color. */
-  :where(.solo-views-row-border) :is(.view-content, .view-grouping-content) > .views-row:where(:not(:last-child)) {
-    margin-block-end: var(--solo-px16);
-    padding-block-end: var(--solo-px16);
-    border-block-end: 1px solid var(--r-border, var(--solo-border-default));
+  /* Line classes (#3648132): page wrapper = every region, region field = that region only. */
+  :where(.solo-block-top-border, .solo-block-bottom-border, .solo-block-top-border .solo-inner, .solo-block-top-border .solo-region-box__inner, .solo-block-bottom-border .solo-inner, .solo-block-bottom-border .solo-region-box__inner) > [id^="block-"] ~ [id^="block-"],
+  :where(.solo-views-row-top-border .view-content, .solo-views-row-top-border .view-grouping-content, .solo-views-row-bottom-border .view-content, .solo-views-row-bottom-border .view-grouping-content) > .views-row ~ .views-row {
+    margin-block-start: var(--solo-px16);
   }
 
-  /* A line between the blocks of the left and right sidebars (#3648132). Put
-     the class on the page wrapper or the main container. The line sits between
-     two blocks, never above the first one, in the region's border color.
-     Every placed block carries core's id="block-..." whatever its template
-     (menu blocks print a nav without .solo-block), and "~" skips anything in
-     between, such as a placeholder for a block loaded later for logged-in
-     users. */
-  :where(.solo-sidebar-block-border :is(.solo-region-box__inner--sidebar-first, .solo-region-box__inner--sidebar-second) > [id^="block-"]) ~ [id^="block-"] {
-    margin-block-start: var(--solo-px16);
+  :where(.solo-block-top-border, .solo-block-top-border :is(.solo-inner, .solo-region-box__inner)) > [id^="block-"],
+  :where(.solo-views-row-top-border :is(.view-content, .view-grouping-content)) > .views-row {
     padding-block-start: var(--solo-px16);
     border-block-start: 1px solid var(--r-border, var(--solo-border-default));
+  }
+
+  :where(.solo-block-bottom-border, .solo-block-bottom-border :is(.solo-inner, .solo-region-box__inner)) > [id^="block-"],
+  :where(.solo-views-row-bottom-border :is(.view-content, .view-grouping-content)) > .views-row {
+    padding-block-end: var(--solo-px16);
+    border-block-end: 1px solid var(--r-border, var(--solo-border-default));
   }
 
   .visually-hidden {

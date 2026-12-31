@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.0.1 - 2026-12-31
+
 ### Added
 
 - Utility classes `solo-views-row-top-border` and `solo-views-row-bottom-border`: a line above, or under, every row of a View with the Unformatted list style, first and last included, in the region's border color. Put one in the class field of each region that should have the lines, or on a View. On the page wrapper they have no effect. Grid, HTML list and Table styles are not changed. [#3648132](https://www.drupal.org/project/solo/issues/3648132)

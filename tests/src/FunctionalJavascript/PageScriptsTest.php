@@ -59,7 +59,7 @@ class PageScriptsTest extends WebDriverTestBase {
       // Far longer than the checks wait, so the limit cannot pass them.
       ->set('preloader.max_display_seconds', 60)
       ->save();
-    $covered = "getComputedStyle(document.getElementById('solo-preloader')).visibility === 'visible'";
+    $covered = "document.getElementById('solo-preloader').checkVisibility()";
     $actions = [
       'same page, full path and fragment' => "const a = document.createElement('a'); a.href = location.pathname + '#main-content'; document.body.append(a); a.click();",
       'link cancelled by another handler' => "const a = document.createElement('a'); a.href = '/user/login'; a.onclick = (e) => e.preventDefault(); document.body.append(a); a.click();",

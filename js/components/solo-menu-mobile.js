@@ -533,6 +533,10 @@
 
   const clickHandlers = new WeakMap();
 
+  // Every hamburger on the page. The one resize handler serves all of them, so
+  // it is removed when the last one leaves the page.
+  const resizeIcons = new Set();
+
   /**
    * Initializes hamburger menu functionality
    * @param {NodeList|Array} hamburgerIcons - Collection of hamburger icons
@@ -551,11 +555,12 @@
 
     // Initial setup
     updateMenuStates(hamburgerIcons);
+    hamburgerIcons.forEach((hamburgerIcon) => resizeIcons.add(hamburgerIcon));
 
     if (Drupal.solo.menuState) {
       Drupal.solo.menuState.addResizeHandler(
         COMPONENT_NAME,
-        createResizeHandler(hamburgerIcons),
+        createResizeHandler(resizeIcons),
         250,
       );
     } else {
@@ -563,7 +568,7 @@
       const onResize = () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
-          createResizeHandler(hamburgerIcons)();
+          createResizeHandler(resizeIcons)();
         }, 250);
       };
       window.addEventListener('resize', onResize);
@@ -603,11 +608,12 @@
 
       if (hamburgerIcons.length > 0) {
         initHamburgerMenu(hamburgerIcons);
-      } else {
+      } else if (document.readyState !== 'complete') {
         // Retry after full page load in case the menu was injected late (e.g. Admin Toolbar)
         window.addEventListener('load', () => {
+          // The same once() name, so a button set up before is not set up again.
           const fallbackIcons = once(
-            'solo-menu-hamburger-late-init',
+            'solo-menu-hamburger-init',
             // Deprecated in 2.0, still supported: old class alias.
             '.solo-menu-main--mobile button, .solo-mobile-nav button',
             document,
@@ -621,20 +627,12 @@
 
     detach(context, settings, trigger) {
       if (trigger === 'unload') {
-        const hamburgerIcons = once
+        const hamburgerIcons = once.filter(
+          'solo-menu-hamburger-init',
           // Deprecated in 2.0, still supported: old class alias.
-          .filter(
-            'solo-menu-hamburger-init',
-            '.solo-menu-main--mobile button, .solo-mobile-nav button',
-            context,
-          )
-          .concat(
-            // Deprecated in 2.0, still supported: old class alias.
-            once.filter(
-              'solo-menu-hamburger-late-init',
-              '.solo-menu-main--mobile button, .solo-mobile-nav button',
-            ),
-          );
+          '.solo-menu-main--mobile button, .solo-mobile-nav button',
+          context,
+        );
 
         hamburgerIcons.forEach((icon) => {
           const handler = clickHandlers.get(icon);
@@ -642,12 +640,17 @@
             icon.removeEventListener('click', handler);
             clickHandlers.delete(icon);
           }
+          resizeIcons.delete(icon);
         });
 
         // Clean up MutationObserver
         if (hamburgerIcons[0]?._cleanupObserver) {
           hamburgerIcons[0]._cleanupObserver.disconnect();
         }
+
+        // Ajax detaches every small element it replaces: with a hamburger
+        // still on the page, the resize handler is still needed.
+        if (resizeIcons.size > 0) return;
 
         if (Drupal.solo._mobileResizeHandler) {
           window.removeEventListener(

@@ -461,8 +461,13 @@
      *   The trigger for detachment.
      */
     detach(context, settings, trigger) {
-      // Clean up resize event listeners when content is removed.
-      if (trigger === 'unload' && window.soloResizeHandlers) {
+      // The resize listener belongs to the page. Ajax detaches every small
+      // element it replaces, so it stays until the body itself is removed.
+      if (
+        trigger === 'unload' &&
+        context.contains(document.body) &&
+        window.soloResizeHandlers
+      ) {
         window.soloResizeHandlers.forEach((handler) => {
           window.removeEventListener('resize', handler);
         });

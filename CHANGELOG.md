@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Fixed
+
+- The preloader no longer stays on the page after a click or a form submit that does not leave it: a link to a place on the same page, or a link or form handled by Ajax. Forms that open in a new tab, close a dialog or open another program (`mailto:`) do not show it, and `data-solo-preloader-ignore` now also works on a form. After a file download it ends after the maximum display time; a link with the `download` attribute does not show it. It is gone when the visitor returns with the Back button. A link to another page still shows it at once.
+- While the preloader covers the page after a click, the Tab key no longer reaches the controls hidden behind it. Escape closes the preloader, and focus returns to the control that was used.
+- After Ajax replaces part of a page, or the visitor returns with the Back button, the region width classes, the sticky menu and the mobile menu keep following the window size. Before, any Ajax update stopped them until the next page load.
+- Clicking outside an open click menu, or crossing the menu breakpoint, now also sets `aria-expanded="false"` on the menu buttons. Screen readers announced the closed menus as open.
+- After Ajax replaces part of a page, an open sidebar menu still closes with Escape or a click outside it, and the primary menu's submenu positions and the optional keyboard script keep following the window size. Ajax updates also no longer add one more click and resize listener each. A menu that is removed right after it was added no longer keeps its keyboard script.
+- The mobile menu button gets its click handler once, also when parts of the page are added before the page has loaded.
+- When Ajax removes the primary menu, links to a place on the page stop below the admin bar only, not below the menu that is gone. Escape no longer writes to a removed menu that was open under the pointer.
+- The update steps in the README and in `docs/COMMANDS.md` use `drush maint:set` for maintenance mode. The command they named does not exist in Drush 13.
+- The rename list (`docs/CLASS-MIGRATION.md`) gives the one `once()` name the mobile menu button has now, `solo-menu-hamburger-init`, for both older names.
+
 ## 2.0.1 - 2026-12-31
 
 ### Added

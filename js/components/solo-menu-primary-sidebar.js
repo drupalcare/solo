@@ -519,10 +519,6 @@
       detach(context, settings, trigger) {
         // Clean up event listeners when unloading
         if (trigger === 'unload') {
-          // Remove all namespaced event listeners
-          eventManager.off(document, 'click', 'solo.sidebar.outside');
-          eventManager.off(document, 'keydown', 'solo.sidebar.focus');
-
           // Clean up button event listeners
           const buttons = context.querySelectorAll(
             // Deprecated in 2.0, still supported: old class alias.
@@ -531,6 +527,14 @@
           buttons.forEach((button) => {
             eventManager.offAll(button, 'solo.sidebar');
           });
+
+          // The rest belongs to the sidebar itself. Ajax detaches every small
+          // element it replaces, and an open sidebar must still close.
+          if (!context.contains(verticalNav)) return;
+
+          // Remove all namespaced event listeners
+          eventManager.off(document, 'click', 'solo.sidebar.outside');
+          eventManager.off(document, 'keydown', 'solo.sidebar.focus');
 
           // Add this new cleanup:
           focusVisibleHandlers.forEach(({ event, handler, capture }) => {

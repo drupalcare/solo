@@ -35,6 +35,7 @@ use Drupal\Core\Extension\ThemeSettingsProvider;
 use Drupal\solo_utilities\Asset\AssetAttacher;
 use Drupal\solo_utilities\Context\RequestContext;
 use Drupal\solo_utilities\Css\ThemeCssBuilder;
+use Drupal\solo_utilities\Feature\AdminBarOffset;
 use Drupal\solo_utilities\Feature\BackToTop;
 use Drupal\solo_utilities\Feature\BlockBranding;
 use Drupal\solo_utilities\Feature\BodyClasses;
@@ -290,6 +291,7 @@ trait SoloHookHarnessTrait {
       $this->pagePreprocessor,
       new Preloader($context, new UrlSafety($this->createStub(FileUrlGeneratorInterface::class)), $assets),
       new BackToTop($context),
+      new AdminBarOffset($handler, $this->createStub(AccountInterface::class)),
     );
     $this->contentPreprocessor = new ContentPreprocessor($date, $attributes);
     $theme = new Extension(self::siteRoot(), 'theme', 'themes/contrib/solo/solo.info.yml');

@@ -3,8 +3,8 @@ Solo Sub-theme is a start up theme for your customization.
 ## Creating your own sub-theme from this folder
 
 **Quickest:** with the Solo Utilities module (1.0.10 or later) enabled, run
-`drush solo:subtheme my_theme`. It does every step below for you. To do it
-by hand instead:
+`drush solo:subtheme my_theme` (needs Drush 13). It does every step below for
+you. To do it by hand instead:
 
 Copy this folder out of the Solo theme (for example to
 `themes/custom/my_theme`), then replace **every** `solo_subtheme` with your
@@ -28,7 +28,8 @@ underscores, and starts with a letter. The examples below use `my_theme`.
    grep -rn "solo_subtheme" .
    ```
 
-4. Clear the cache (`drush cr`) and enable your theme.
+4. Clear the cache (`drush cr` with Drush 13, or Configuration > Development >
+   Performance) and enable your theme.
 
 **Skip the namespace and you get a fatal error.** Drupal looks for the class
 under your theme's name (`Drupal\my_theme\Hook\…`), so a file that still says

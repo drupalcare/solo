@@ -28,7 +28,7 @@ Grant access to the theme settings only to roles you would trust with full admin
 
 ## Content-Security-Policy
 
-What Solo puts on a page, so a strict policy can be written for it, is documented in the README under "Content-Security-Policy": no inline JavaScript, 23 inline `style` attributes across 22 templates, one inline `<style>` element only when CSS Injector is used, and two assets attached through `html_head` that a policy must allow explicitly.
+What Solo puts on a page, so a strict policy can be written for it, is documented in the README under "Content-Security-Policy": no inline JavaScript, inline `style` attributes in the icon and a few other templates, inline `<style>` elements in three cases, and two assets attached through `html_head` that a policy must allow explicitly.
 
 ## Where the logic lives
 

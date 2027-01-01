@@ -31,7 +31,7 @@ class HostOverridesOrderTest extends TestCase {
     preg_match_all('#/\* ==== from (\S+) ==== \*/#', $css, $m);
     $this->assertGreaterThan(10, count($m[1]), 'The file lists its source sections.');
     $this->assertSame('css/w3-css/w3.css', $m[1][0], 'The w3.css section must come first, as w3.css loaded before every Solo file in 1.x.');
-    $this->assertSame(1, count(array_keys($m[1], 'css/w3-css/w3.css')), 'One w3.css section.');
+    $this->assertCount(1, array_keys($m[1], 'css/w3-css/w3.css'), 'One w3.css section.');
   }
 
   /**

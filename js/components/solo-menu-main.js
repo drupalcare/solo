@@ -38,6 +38,16 @@
     });
   }
 
+  // The height of a top admin bar, which solo-admin-offset.js writes as
+  // --solo-offset-top (#3648184); 0 when there is none or the script is not
+  // attached (visitors).
+  const adminOffset = () =>
+    parseFloat(
+      window
+        .getComputedStyle(document.documentElement)
+        .getPropertyValue('--solo-offset-top'),
+    ) || 0;
+
   Drupal.behaviors.soloMenuMain = {
     attach(context, settings) {
       // Use once to prevent duplicate processing
@@ -51,14 +61,8 @@
           return;
         }
 
-        // Sticky navigation. The menu sticks below a top admin bar, whose
-        // height solo-admin-offset.js writes as --solo-offset-top (#3648184);
-        // 0 when there is none or the script is not attached (visitors).
+        // Sticky navigation. The menu sticks below a top admin bar.
         const root = document.documentElement;
-        const adminOffset = () =>
-          parseFloat(
-            window.getComputedStyle(root).getPropertyValue('--solo-offset-top'),
-          ) || 0;
 
         // Where the menu's top sits in the page when it is not stuck. Measured
         // with the class off, so a stuck menu never reports its stuck spot.
@@ -184,7 +188,10 @@
 
     detach(context, settings, trigger) {
       if (trigger === 'unload') {
-        const menus = once.find('solo-menu-main', context);
+        // Only a menu that leaves with this context is cleaned up.
+        const menus = once
+          .find('solo-menu-main')
+          .filter((mainNavigation) => context.contains(mainNavigation));
 
         menus.forEach((mainNavigation) => {
           if (mainNavigation._soloHandlers?.scroll) {
@@ -221,8 +228,16 @@
           }
         });
 
+        // Without the menu, anchors only have to clear the admin bar.
+        if (menus.length > 0) {
+          const offset = adminOffset();
+          document.documentElement.style.scrollPaddingTop = offset
+            ? `${Math.ceil(offset)}px`
+            : '';
+        }
+
         // Unregister from state manager
-        if (Drupal.solo.menuState) {
+        if (menus.length > 0 && Drupal.solo.menuState) {
           Drupal.solo.menuState.unregisterComponent(COMPONENT_NAME);
         }
       }

@@ -3,6 +3,9 @@
   Drupal.solo.keyboard = Drupal.solo.keyboard || {};
 
   const COMPONENT_NAME = 'keyboard-core';
+  // The state manager keeps one resize handler per component name, so the menus
+  // share it.
+  const activeMenus = new Set();
 
   class KeyboardNavigationCore {
     constructor(menuWrapper) {
@@ -10,6 +13,7 @@
       this.modules = new Map();
       this.templateInfo = {};
       this.breakpoint = null;
+      this.destroyed = false;
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => this.init());
@@ -19,6 +23,9 @@
     }
 
     init() {
+      // A menu can be removed before its first frame.
+      if (this.destroyed) return;
+
       try {
         this.breakpoint = Drupal.solo.getBreakpointNumber
           ? Drupal.solo.getBreakpointNumber('mn')
@@ -124,14 +131,17 @@
     }
 
     setupResizeHandler() {
+      activeMenus.add(this);
       if (Drupal.solo.menuState) {
         Drupal.solo.menuState.addResizeHandler(
           COMPONENT_NAME,
           (screenInfo) => {
-            this.modules.forEach((module) => {
-              if (typeof module.onResize === 'function') {
-                module.onResize(screenInfo);
-              }
+            activeMenus.forEach((menu) => {
+              menu.modules.forEach((module) => {
+                if (typeof module.onResize === 'function') {
+                  module.onResize(screenInfo);
+                }
+              });
             });
           },
           150,
@@ -156,14 +166,16 @@
     }
 
     destroy() {
+      this.destroyed = true;
       this.modules.forEach((module) => {
         if (typeof module.destroy === 'function') {
           module.destroy();
         }
       });
       this.modules.clear();
+      activeMenus.delete(this);
 
-      if (Drupal.solo.menuState) {
+      if (activeMenus.size === 0 && Drupal.solo.menuState) {
         Drupal.solo.menuState.unregisterComponent(COMPONENT_NAME);
       }
     }

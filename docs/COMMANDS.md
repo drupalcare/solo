@@ -12,7 +12,7 @@ Update Solo to 1.0.39 first if the site runs an older 1.0 release, and take a da
 
 | Command | What it does |
 |---|---|
-| `drush maintenance:mode 1` | Optional. Puts the site in maintenance mode while you update. |
+| `drush maint:set 1` | Optional. Puts the site in maintenance mode while you update. |
 
 ## 2. Update the code
 
@@ -33,7 +33,7 @@ If the site does not use Solo Utilities yet, the same command adds it.
 | `drush updb` | Enables Solo Utilities if needed, moves every Solo setting to its new name for Solo and every sub-theme (keeping a backup of the old settings), renames classes in the inline CSS setting, resets removed choices to their defaults, raises the popup login layer, and updates Color Schemes Rules weights and permissions. Read the messages it prints. |
 | `drush cr` | Rebuilds the caches. |
 | `drush config:export` | Exports the configuration, so other environments get the new setting names. Commit the export. |
-| `drush maintenance:mode 0` | Takes the site out of maintenance mode, if you turned it on. |
+| `drush maint:set 0` | Takes the site out of maintenance mode, if you turned it on. |
 
 If you cannot use Drush, open `/update.php` in the browser instead of `drush updb`, then clear the caches at Configuration, Development, Performance.
 

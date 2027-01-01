@@ -762,16 +762,12 @@
     );
   };
 
-  // Listen for Drupal behaviors detach
+  // Clean up only when the page is gone for good. A page kept for Back and
+  // Forward (persisted) returns as it was left and still needs its handlers.
+  // Not on beforeunload: it also fires when the visitor stays on the page.
   if (window.addEventListener) {
-    window.addEventListener('beforeunload', () => {
-      // Don't validate during unload - just cleanup
-      Drupal.solo.menuState.cleanup();
-    });
-
-    // Also cleanup on pagehide (for bfcache)
-    window.addEventListener('pagehide', () => {
-      Drupal.solo.menuState.cleanup();
+    window.addEventListener('pagehide', (event) => {
+      if (!event.persisted) Drupal.solo.menuState.cleanup();
     });
   }
 

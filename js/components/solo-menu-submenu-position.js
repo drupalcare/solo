@@ -276,7 +276,11 @@
         }
       }
 
-      // Store handler reference for cleanup
+      // Store handler reference for cleanup. The handler looks up every menu on
+      // the page, so it replaces the one of an earlier attach.
+      if (resizeHandler) {
+        window.removeEventListener('resize', resizeHandler);
+      }
       resizeHandler = handleResize;
 
       // Listen for window resize and reapply menu fix
@@ -286,6 +290,15 @@
     // Cleanup method for proper event removal
     detach(context, settings, trigger) {
       if (trigger === 'unload') {
+        // The handler serves every primary menu. It stays while one outside
+        // this context still needs it.
+        const menuRemains = [
+          ...document.querySelectorAll(
+            '.solo-primary-menu .solo-menu-tree--primary',
+          ),
+        ].some((menu) => !context.contains(menu));
+        if (menuRemains) return;
+
         // Unregister from state manager
         if (Drupal.solo.menuState) {
           Drupal.solo.menuState.unregisterComponent(COMPONENT_NAME);

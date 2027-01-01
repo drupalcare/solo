@@ -17,9 +17,12 @@ use Drupal\Core\Extension\ThemeSettingsProvider;
 use Drupal\Core\File\FileUrlGeneratorInterface;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\Core\Plugin\Context\ContextHandlerInterface;
+use Drupal\Core\Plugin\Context\ContextRepositoryInterface;
 use Drupal\Core\StringTranslation\TranslationInterface;
 use Drupal\Core\Template\TwigEnvironment;
 use Drupal\Core\Theme\Registry;
+use Drupal\solo_utilities\ColorSchemesNegotiator;
 use Drupal\solo_utilities\Form\SettingsOptions;
 use Drupal\solo_utilities\Form\ThemeSettings\SettingsFormSubmitter;
 use Drupal\solo_utilities\Form\ThemeSettings\SettingsFormValidator;
@@ -90,6 +93,10 @@ class SettingsCallbacksCharacterizationTest extends SoloCharacterizationBase {
     $reader = new SettingsReader($this->container->get(ThemeSettingsProvider::class), $this->createStub(ConfigFactoryInterface::class), $this->catalog());
     $paths = $this->createStub(ExtensionPathResolver::class);
     $paths->method('getPath')->willReturn(dirname(__DIR__, 3));
+    $rules = $this->createStub(EntityTypeManagerInterface::class);
+    $no_rules = $this->createStub(EntityStorageInterface::class);
+    $no_rules->method('loadMultiple')->willReturn([]);
+    $rules->method('getStorage')->willReturn($no_rules);
     $validator = new SettingsFormValidator(
       $detection,
       $reader,
@@ -97,6 +104,7 @@ class SettingsCallbacksCharacterizationTest extends SoloCharacterizationBase {
       new CssValueValidator(),
       $this->createStub(MessengerInterface::class),
       $paths,
+      new ColorSchemesNegotiator($rules, $this->createStub(ContextHandlerInterface::class), $this->createStub(ContextRepositoryInterface::class)),
     );
     $form = ['#parents' => []];
     $state = new FormState();

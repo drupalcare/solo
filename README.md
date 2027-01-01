@@ -118,8 +118,9 @@ footer content.
 
 Load-based preloader: displays while the page is loading and hides when ready.
 No minimum display time—fast loads show it briefly; slow loads keep it until
-complete. Configurable **max display time** (3–60 seconds) acts as a fallback
-only if the load event never fires. **Visibility:** enable/disable, **hide
+complete. Configurable **max display time** (3–60 seconds) always ends it: when
+the load event never fires, when the next page takes longer, and after a click
+that starts a file download. **Visibility:** enable/disable, **hide
 trigger** (“Page appears” via `DOMContentLoaded`; default, or “Page fully
 loaded” via `window.load`), max display (sec), “Force show for testing” (30s),
 disable on admin routes, disable for authenticated users, and **path
@@ -282,8 +283,16 @@ sites:
 **Create a sub-theme when you need to override Twig templates.** Never
 edit Solo's own files: the next update replaces them.
 
-The quickest way is one Drush command from Solo Utilities (Drush 12 or
-later). It copies the starter to
+The `drush` commands here need Drush 13. Without it, use `/update.php`,
+Appearance, Maintenance mode and Performance under Configuration >
+Development, and Configuration > System > Solo upgrade from Solo Utilities
+(preflight findings, settings restore). Two steps have no page and need
+Drush 13: `solo:migrate-classes` and `config:export` to the sync folder.
+`solo:subtheme` needs it too, but you can copy the folder by hand instead (see
+below).
+
+The quickest way is one Drush command from Solo Utilities (Drush
+13). It copies the starter to
 `themes/custom/my_theme` and renames everything for you:
 
 ```
@@ -317,20 +326,26 @@ Solo 2 keeps templates, CSS, JavaScript and settings data in the theme and moves
 all PHP into the required Solo Utilities module. Setting names change, and the
 update migrates them for Solo and every sub-theme.
 
-**Before you start:** be on Solo 1.0.35 or later and Drupal 11.3 or later, and
-run `drush solo:preflight` to list what your own code must change. If you upload
-code by hand, add the `solo_utilities` folder too, or every database update
-stops at the requirements check. Take a database snapshot.
+**Before you start:** update to Solo 1.0.39 first, be on Drupal 11.3 or later,
+and take a database snapshot. If you upload code by hand, add the
+`solo_utilities` folder too, or every database update stops at the requirements
+check.
 
-**The route, in this order:**
+**The route, in this order** (the full list of commands is in
+`docs/COMMANDS.md`):
 
 ```
-drush maintenance:mode 1     # older Drush: drush state:set system.maintenance_mode 1
-composer update drupal/solo drupal/solo_utilities --with-dependencies
+drush maint:set 1
+composer require "drupal/solo:^2.0" "drupal/solo_utilities:^2.0" -W
 drush updatedb
+drush cr
 drush config:export
-drush maintenance:mode 0
+drush maint:set 0
 ```
+
+After the update, run `drush solo:preflight` to list what your own code must
+change. The command comes with Solo Utilities 2, so it is not available on
+Solo 1.
 
 Keep maintenance mode on until `drush updatedb` finishes without an error.
 Between
@@ -561,8 +576,8 @@ and other site builders involved in the development process.
 - Modify login, register, and password pages; change header and menu order.
 - Offers animation features and layout changes for multiple value fields.
 - Apply reading mode to content types, setting max width for content regions.
-- **Preloader:** Load-based preloader (no minimum time; configurable max display
-  fallback). Hide trigger: “Page appears” (DOM ready, default) or “Page fully
+- **Preloader:** Load-based preloader (no minimum time; configurable maximum
+  display time). Hide trigger: “Page appears” (DOM ready, default) or “Page fully
   loaded”. Path include/exclude rules. Styles: spinner (with optional %),
   progress bar, text, logo, logo+text. Transition effects: fade, slide
   up/down/left/right, zoom out, blur. Background opacity (0–100%, bg only).
@@ -602,7 +617,7 @@ and other site builders involved in the development process.
 - Options for social media icon sizes (Small, Medium, Large).
 - Input color field to change social media icon colors.
 - Checkbox to show or hide social icons.
-- Eight social text fields and one RSS field.
+- A link field for each of 15 social networks, plus RSS and email.
 
 
 ### Single regions settings
@@ -737,13 +752,14 @@ page:
 - **No inline JavaScript.** No `<script>` blocks, no `on*` event handler
   attributes, no `eval()` or `new Function()`. Nothing here requires
   `script-src 'unsafe-inline'`.
-- **23 inline `style="..."` attributes** across 22 templates. These need
+- **Inline `style="..."` attributes** in the SVG icon templates and a few
+  others. These need
   `style-src-attr 'unsafe-inline'`. A nonce cannot authorize a style
   *attribute*; nonces apply only to `<script>` and `<style>` elements.
-- **One inline `<style>` element**, and only when you use it: the
-  **CSS injector** theme setting emits whatever CSS you put in it. Leave that
-  setting empty and no inline `<style>` is produced at all. This is the one
-  place where a nonce would be the right fix.
+- **Inline `<style>` elements** in three cases: the **CSS injector** setting
+  prints the CSS you put in it, the preloader prints its own styles while it is
+  on, and one page view prints the settings CSS and the custom CSS after their
+  generated files changed. They carry no nonce.
 
 The Google Font style sheet is attached through `html_head` rather than the
 Libraries API, so the [Content-Security-Policy module](https://www.drupal.org/project/csp)

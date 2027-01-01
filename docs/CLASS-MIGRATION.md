@@ -48,7 +48,7 @@ Report-only rules: a name that is one plain word, or is both a class and an id, 
 | Library ids | 348 |
 | Files moved, renamed, split or merged | 74 |
 | JavaScript behaviors | 10 |
-| once() ids and data-once values | 12 |
+| once() ids and data-once values | 13 |
 | drupalSettings keys | 1 |
 | Data attributes | 8 |
 | JavaScript events | 1 |
@@ -986,14 +986,14 @@ Report only: `libraries-override` and `libraries-extend` entries that name an ol
 | `Drupal.behaviors.soloMenuFix` | `Drupal.behaviors.soloMenuSubmenuPosition` | alias |
 | `Drupal.behaviors.soloSearchBlock` | `Drupal.behaviors.soloSearchBlock (file moves to solo-search-block.js)` | report-only |
 
-## once() ids and data-once values (12)
+## once() ids and data-once values (13)
 
 | Old | New | Action |
 |---|---|---|
 | `comment-replies-toggle` | `solo-comment-replies-toggle` | rewrite |
 | `soloDetailsAnimation` | `solo-details-animation` | rewrite |
 | `soloHamburgerInit` | `solo-menu-hamburger-init` | rewrite |
-| `soloHamburgerLateInit` | `solo-menu-hamburger-late-init` | rewrite |
+| `soloHamburgerLateInit` | `solo-menu-hamburger-init` | rewrite |
 | `soloMenuDepth` | `solo-menu-depth` | rewrite |
 | `soloMenuFix` | `solo-menu-submenu-position` | rewrite |
 | `solo-menu-init` | `solo-menu-main` | rewrite |
@@ -1002,6 +1002,7 @@ Report only: `libraries-override` and `libraries-extend` entries that name an ol
 | `solo-search-block-init` | `solo-fixed-search-block` | rewrite |
 | `solo-search-close-btn` | `solo-fixed-search-block-close` | rewrite |
 | `solo-search-open-btn` | `solo-fixed-search-block-open` | rewrite |
+| `solo-menu-hamburger-late-init` | `solo-menu-hamburger-init` | rewrite |
 
 ## drupalSettings keys (1)
 

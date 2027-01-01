@@ -11185,7 +11185,7 @@ Class selectors are read from every `.css` file under `css/` at each revision (c
 | renamed | `solo-sidebar-init` | renamed to solo-menu-primary-sidebar | migrate-classes.php rewrites it (solo_utilities/config/map/solo-rename-map.yml:504) |
 | renamed | `soloDetailsAnimation` | renamed to solo-details-animation | migrate-classes.php rewrites it (solo_utilities/config/map/solo-rename-map.yml:497) |
 | renamed | `soloHamburgerInit` | renamed to solo-menu-hamburger-init | migrate-classes.php rewrites it (solo_utilities/config/map/solo-rename-map.yml:498) |
-| renamed | `soloHamburgerLateInit` | renamed to solo-menu-hamburger-late-init | migrate-classes.php rewrites it (solo_utilities/config/map/solo-rename-map.yml:499) |
+| renamed | `soloHamburgerLateInit` | renamed to solo-menu-hamburger-init | migrate-classes.php rewrites it (solo_utilities/config/map/solo-rename-map.yml:499) |
 | renamed | `soloMenuDepth` | renamed to solo-menu-depth | migrate-classes.php rewrites it (solo_utilities/config/map/solo-rename-map.yml:500) |
 | renamed | `soloMenuFix` | renamed to solo-menu-submenu-position | migrate-classes.php rewrites it (solo_utilities/config/map/solo-rename-map.yml:501) |
 | added | `solo-classes-copy` | new once id | none: new |

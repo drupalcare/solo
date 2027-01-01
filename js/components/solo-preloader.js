@@ -8,8 +8,11 @@
  *
  * Three responsibilities:
  * 1. Detect real navigation clicks (isRealNavigationClick): left click only, no
- *    modifiers, real href, same origin, not toolbar/excluded. Prevents false
- *    triggers (Ajax, modals, #anchors, admin). Only full page reloads.
+ *    modifiers, real href, same origin, not toolbar/excluded, not an anchor on
+ *    this page. A click or submit that another script cancels (Ajax, modals)
+ *    is only known after it ran, so the overlay is taken away again then.
+ *    Forms follow the same rules (isRealNavigationSubmit). The attribute
+ *    data-solo-preloader-ignore on a link or a form keeps the overlay away.
  * 2. Show preloader instantly on valid click (showPreloader): remove hidden/
  *    removed classes, set aria-hidden=false, lock scroll (solo-preloader-active
  *    on html). Uses capture phase so overlay appears before browser navigates.
@@ -21,11 +24,17 @@
  * Flow: click → validate → show overlay → browser navigates → new page load →
  * DOMContentLoaded or window.load → hide. Does not prevent default, use Ajax,
  * or touch history API. Does not run when library not attached (server-side
- * disabled). Does not trigger on back/forward or programmatic redirects.
+ * disabled). Does not trigger on back/forward or programmatic redirects; a page
+ * the browser restores from its back/forward cache drops the overlay.
  *
  * No minimum display time: hide as soon as the configured event fires (depends
  * on page size). Max display is configurable (data-solo-preloader-max-display seconds) as
- * fallback if the event never fires.
+ * fallback if the event never fires, or if a click does not leave the page (a
+ * file download).
+ *
+ * While the overlay covers the page after a click or submit, the page behind it
+ * is inert, so the keyboard cannot reach hidden controls. Escape closes the
+ * overlay.
  *
  * Also: force-show mode, reduced motion, once-binding, no duplicate listeners.
  */
@@ -34,6 +43,20 @@
   const DEFAULT_MAX_DISPLAY_MS = 8000;
   const HIDDEN_TRANSITION_MS = 400;
   const FORCE_SHOW_TIMEOUT_MS = 30000;
+
+  // The pending end of the overlay: its maximum display time, and the end of
+  // its exit transition.
+  let displayTimeoutId = null;
+  let hideTimeoutId = null;
+
+  // The parts of the page made inert behind the overlay, and what had focus.
+  let inertElements = [];
+  let focusedBefore = null;
+
+  function clearTimers() {
+    window.clearTimeout(displayTimeoutId);
+    window.clearTimeout(hideTimeoutId);
+  }
 
   function getPreloader() {
     return document.getElementById('solo-preloader');
@@ -47,8 +70,64 @@
     document.documentElement.classList.remove('solo-preloader-active');
   }
 
-  function showPreloader(el) {
+  function blockFocusBehind(el) {
+    if (inertElements.length) return;
+
+    focusedBefore = document.activeElement;
+    inertElements = [...el.parentElement.children].filter(
+      (element) => element !== el && !element.inert,
+    );
+    inertElements.forEach((element) => {
+      element.inert = true;
+    });
+  }
+
+  function allowFocusBehind() {
+    if (!inertElements.length) return;
+
+    inertElements.forEach((element) => {
+      element.inert = false;
+    });
+    inertElements = [];
+    // Inert took the focus away. Give it back, unless it is somewhere else now.
+    if (
+      document.activeElement === document.body &&
+      focusedBefore?.isConnected
+    ) {
+      focusedBefore.focus({ preventScroll: true });
+    }
+    focusedBefore = null;
+  }
+
+  function hidePreloader(el, delay) {
     if (!el) return;
+
+    clearTimers();
+    allowFocusBehind();
+
+    // Remove instant-show (transition: none) and force a reflow so the browser
+    // picks up the real transition before we add --hidden. Without the reflow,
+    // both class changes batch into one frame and the exit animation is skipped.
+    el.classList.remove('solo-preloader--instant-show');
+    el.getBoundingClientRect();
+
+    el.classList.add('solo-preloader--hidden');
+    el.setAttribute('aria-hidden', 'true');
+
+    const timeout = delay >= 0 ? delay : HIDDEN_TRANSITION_MS;
+
+    hideTimeoutId = window.setTimeout(function () {
+      if (el.parentNode) {
+        el.classList.add('solo-preloader--removed');
+      }
+      unlockPage();
+    }, timeout);
+  }
+
+  function showPreloader(el, maxDisplayMs, transitionDelay) {
+    if (!el) return;
+
+    clearTimers();
 
     const percentEl = el.querySelector('.solo-preloader__percent');
     if (percentEl) percentEl.textContent = '0%';
@@ -65,28 +144,22 @@
     el.setAttribute('aria-hidden', 'false');
 
     lockPage();
+
+    // Nothing tells the page that a click did not leave it, for example when
+    // the server answers with a download, so the overlay always ends by itself.
+    displayTimeoutId = window.setTimeout(function () {
+      hidePreloader(el, transitionDelay);
+    }, maxDisplayMs);
   }
 
-  function hidePreloader(el, delay) {
-    if (!el) return;
-
-    // Remove instant-show (transition: none) and force a reflow so the browser
-    // picks up the real transition before we add --hidden. Without the reflow,
-    // both class changes batch into one frame and the exit animation is skipped.
+  // Takes the overlay away at once, without its exit transition.
+  function removePreloader(el) {
+    clearTimers();
+    allowFocusBehind();
+    el.classList.add('solo-preloader--hidden', 'solo-preloader--removed');
     el.classList.remove('solo-preloader--instant-show');
-    el.getBoundingClientRect();
-
-    el.classList.add('solo-preloader--hidden');
     el.setAttribute('aria-hidden', 'true');
-
-    const timeout = delay >= 0 ? delay : HIDDEN_TRANSITION_MS;
-
-    window.setTimeout(function () {
-      if (el.parentNode) {
-        el.classList.add('solo-preloader--removed');
-      }
-      unlockPage();
-    }, timeout);
+    unlockPage();
   }
 
   function isRealNavigationClick(event, link) {
@@ -105,26 +178,88 @@
     if (link.target && link.target !== '_self') return false;
 
     if (link.origin !== window.location.origin) return false;
+    // A fragment on this same page only scrolls.
+    if (
+      link.href.includes('#') &&
+      link.pathname === window.location.pathname &&
+      link.search === window.location.search
+    )
+      return false;
     if (link.closest('#toolbar-bar')) return false;
     if (link.hasAttribute('data-solo-preloader-ignore')) return false;
 
     return true;
   }
 
-  function attachNavigationListener(el) {
+  // The same rule for a form: a new tab, a frame, a dialog or another program
+  // (mailto:) keeps this page.
+  // Attributes are read, because a field named "target" or "method" hides the
+  // property. The clicked button's own value wins over the form's.
+  function isRealNavigationSubmit(event) {
+    const form = event.target;
+    if (form.closest('#toolbar-bar')) return false;
+    if (form.hasAttribute('data-solo-preloader-ignore')) return false;
+
+    const value = (name) =>
+      event.submitter?.getAttribute(`form${name}`) ?? form.getAttribute(name);
+
+    const target = value('target');
+    if (target && target.toLowerCase() !== '_self') return false;
+
+    // A link resolves the address as the browser does, and never throws.
+    const address = document.createElement('a');
+    address.href = value('action') ?? '';
+    if (!/^https?:$/.test(address.protocol)) return false;
+
+    return value('method')?.toLowerCase() !== 'dialog';
+  }
+
+  function attachNavigationListener(el, maxDisplayMs, transitionDelay) {
     if (document.body.hasAttribute('data-solo-preloader-nav')) return;
 
     document.body.setAttribute('data-solo-preloader-nav', 'true');
 
     // Use capture phase so the preloader shows before the link’s default action (navigation).
     // That way the overlay is painted immediately on click, then the page unloads.
+    // The other handlers have not run yet at that point, so whether one of them
+    // cancelled the event is read in a new task, after all of them.
+    // One event can start another, such as a link that sends a form, so only the
+    // newest one decides.
+    let newestEvent = null;
+    const isShown = () => !el.classList.contains('solo-preloader--hidden');
+    const showFor = (event) => {
+      if (!el.isConnected) return;
+
+      newestEvent = event;
+      showPreloader(el, maxDisplayMs, transitionDelay);
+      window.setTimeout(function () {
+        if (event !== newestEvent) return;
+
+        if (event.defaultPrevented) removePreloader(el);
+        else if (isShown()) blockFocusBehind(el);
+      }, 0);
+    };
+
+    // In the capture phase, and stopped, so that the same key press does not
+    // also close a popup behind the overlay.
+    document.addEventListener(
+      'keydown',
+      function (event) {
+        if (event.key !== 'Escape' || !el.isConnected || !isShown()) return;
+
+        event.stopPropagation();
+        removePreloader(el);
+      },
+      true,
+    );
+
     document.addEventListener(
       'click',
       function (event) {
         const link = event.target.closest('a');
         if (!isRealNavigationClick(event, link)) return;
 
-        showPreloader(el);
+        showFor(event);
       },
       true,
     );
@@ -132,12 +267,15 @@
     document.addEventListener(
       'submit',
       function (event) {
-        if (event.target && !event.target.closest('#toolbar-bar')) {
-          showPreloader(el);
-        }
+        if (isRealNavigationSubmit(event)) showFor(event);
       },
       true,
     );
+
+    // Back and Forward can restore this page as it was left: overlay shown.
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) removePreloader(el);
+    });
   }
 
   function run() {
@@ -148,8 +286,6 @@
     }
     const el = getPreloader();
     if (!el) return;
-
-    attachNavigationListener(el);
 
     // Reads the new attribute first. Deprecated in 2.0, still supported:
     // data-hide-on, data-max-display and data-force-show (old partials).
@@ -171,6 +307,8 @@
       Number.isNaN(maxDisplaySec) || maxDisplaySec < 3 || maxDisplaySec > 60
         ? DEFAULT_MAX_DISPLAY_MS
         : maxDisplaySec * 1000;
+
+    attachNavigationListener(el, maxDisplayMs, transitionDelay);
 
     const forceShow = attr('force-show') === 'true';
     let fallbackTimeoutId = null;

@@ -72,6 +72,7 @@
     brNum: 0,
     animationQueue: new Map(),
     disclosureKeysAdded: false,
+    outsideClickAdded: false,
     // Dropdowns open because the pointer is over them: {item, toggler, subMenu}.
     hoverOpen: new Set(),
   };
@@ -214,6 +215,18 @@
     },
   };
 
+  // Announces the button of a list that is being closed as closed. Every click
+  // outside a menu comes here for all lists, so closed buttons are left alone.
+  const collapseToggler = (subMenu) => {
+    const toggler = subMenu.previousElementSibling;
+    if (
+      toggler?.classList.contains('solo-menu-tree__toggler') &&
+      toggler.getAttribute('aria-expanded') === 'true'
+    ) {
+      Drupal.solo.menuState.setExpanded(toggler, false, COMPONENT_NAME);
+    }
+  };
+
   // Icon management
   const iconManagement = {
     revertIcons: (navId) => {
@@ -234,9 +247,10 @@
     resetSubMenus: (siteSubMenus, svgIcons) => {
       svgIcons.forEach((el) => el.style.removeProperty('transform'));
       // FIXED: Reset operations shouldn't announce - pass false explicitly
-      siteSubMenus.forEach((el) =>
-        Drupal.solo.slideUp(el, animations.slideUp, COMPONENT_NAME, false),
-      );
+      siteSubMenus.forEach((el) => {
+        collapseToggler(el);
+        Drupal.solo.slideUp(el, animations.slideUp, COMPONENT_NAME, false);
+      });
 
       setTimeout(() => {
         siteSubMenus.forEach((el) => el.style.removeProperty('transform'));
@@ -246,9 +260,10 @@
     resetSpecificSubMenus: (specificSubMenus, specificSvgIcons) => {
       specificSvgIcons.forEach((el) => el.style.removeProperty('transform'));
       // FIXED: Reset operations shouldn't announce - pass false explicitly
-      specificSubMenus.forEach((el) =>
-        Drupal.solo.slideUp(el, animations.slideUp, COMPONENT_NAME, false),
-      );
+      specificSubMenus.forEach((el) => {
+        collapseToggler(el);
+        Drupal.solo.slideUp(el, animations.slideUp, COMPONENT_NAME, false);
+      });
 
       setTimeout(() => {
         specificSubMenus.forEach((el) => el.style.removeProperty('transform'));
@@ -521,6 +536,10 @@
 
   // Close submenus on outside click
   const closeSubMenusOnClick = () => {
+    // One listener serves every menu; Ajax attaches this behavior many times.
+    if (state.outsideClickAdded) return;
+    state.outsideClickAdded = true;
+
     const navMenus = [
       '.solo-inner .solo-menu.solo-menu--responsive-click .solo-menu-tree__menubar',
       '#solo-primary-sidebar-menu .solo-menu-tree__menubar',
@@ -861,9 +880,17 @@
 
             if (state.previousLayout !== state.currentLayout) {
               menusHelper(state.currentWidth, context);
+              // Every menu on the page, not only those in this context: this
+              // handler replaces the one of an earlier attach.
               iconManagement.resetSubMenus(
-                elements.siteSubMenus,
-                elements.svgIcons,
+                utils.querySelectorElements(
+                  CONFIG.selectors.subMenus,
+                  document,
+                ),
+                utils.querySelectorElements(
+                  CONFIG.selectors.svgIcons,
+                  document,
+                ),
               );
               state.previousLayout = state.currentLayout;
 
@@ -924,6 +951,11 @@
         // Remove initialization flag
         delete context._soloMenuInitialized;
 
+        // A menu that leaves while the pointer is over it gets no mouseleave.
+        state.hoverOpen.forEach((hovered) => {
+          if (context.contains(hovered.item)) state.hoverOpen.delete(hovered);
+        });
+
         // Get ALL buttons from context (not relying on once() filter)
         const allButtons = context.querySelectorAll('.solo-menu-tree__toggler');
 
@@ -955,24 +987,33 @@
           );
         }
 
-        // Remove resize handler
-        if (state.resizeHandler) {
-          window.removeEventListener('resize', state.resizeHandler);
-          state.resizeHandler = null;
-        }
+        // The rest serves every menu on the page. Ajax detaches every small
+        // element it replaces, so it stays while a menu outside this context
+        // still needs it.
+        const menuRemains = [
+          ...document.querySelectorAll(CONFIG.selectors.menuBar),
+        ].some((menuBar) => !context.contains(menuBar));
 
-        // Unregister from state manager
-        if (Drupal.solo.menuState) {
-          Drupal.solo.menuState.unregisterComponent(COMPONENT_NAME);
-        }
+        if (!menuRemains) {
+          // Remove resize handler
+          if (state.resizeHandler) {
+            window.removeEventListener('resize', state.resizeHandler);
+            state.resizeHandler = null;
+          }
 
-        // Clear animation queue
-        if (state.animationQueue) {
-          state.animationQueue.clear();
-        }
+          // Unregister from state manager
+          if (Drupal.solo.menuState) {
+            Drupal.solo.menuState.unregisterComponent(COMPONENT_NAME);
+          }
 
-        // Reset event handlers WeakMap
-        eventHandlers.clickHandlers = new WeakMap();
+          // Clear animation queue
+          if (state.animationQueue) {
+            state.animationQueue.clear();
+          }
+
+          // Reset event handlers WeakMap
+          eventHandlers.clickHandlers = new WeakMap();
+        }
 
         // Clear any hover event listeners added to menubar
         const siteMenuBars = context.querySelectorAll(

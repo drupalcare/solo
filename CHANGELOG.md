@@ -1,6 +1,6 @@
 # Solo changelog
 
-## Unreleased
+## 2.0.2 - 2027-01-01
 
 ### Fixed
 
